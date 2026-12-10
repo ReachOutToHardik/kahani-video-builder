@@ -1,19 +1,8 @@
 {
  "id": "r-261210-234517",
- "state": "writing",
+ "state": "done",
  "video": "",
- "note": "Writing the scripts",
+ "note": "",
  "run": "https://github.com/ReachOutToHardik/kahani-video-builder/actions/runs/48613956605",
- "updated": 1796926520,
- "plan": "scripts",
- "steps": [
-  "Writing the scripts"
- ],
- "est": [
-  2
- ],
- "step": 1,
- "step_started": 1796926520,
- "run_started": 1796926520,
- "run_id": "48613956605"
+ "updated": 1796926624
 }
