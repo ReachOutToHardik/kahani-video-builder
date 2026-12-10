@@ -13,9 +13,9 @@ i, state, video, note, run, stage, run_id = sys.argv[1:8]
 # the steps of each kind of run, with typical minutes (the page turns these into "about N min left")
 PLANS = {
   'scripts': [['Writing the scripts', 2]],
-  'frames':  [['Setting up the machine', 2], ['Reading the voice and the script', 4], ['Designing places and people', 9],
-              ['Checking the frames and fixing them', 8], ['Saving the preview', 2]],
-  'render':  [['Setting up the machine', 2], ['Sound effects and music', 4], ['Rendering the video', 12], ['Publishing the video', 1]],
+  'frames':  [['Setting up the machine', 2], ['Reading the voice and the script', 4], ['Designing places and people', 15],
+              ['Checking the frames and fixing them', 12], ['Saving the preview', 3]],
+  'render':  [['Setting up the machine', 2], ['Sound effects and music', 6], ['Rendering the video', 38], ['Publishing the video', 1]],
 }
 now = int(time.time())
 try: old = json.load(open(f"status/{i}.json"))
