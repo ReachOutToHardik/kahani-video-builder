@@ -317,7 +317,7 @@ const S1a = 11.0;
 const pMc = [FX - 6.4, .41 - .3125 * HM, -1.85], pSw = [FX - 4.65, 0, -1.35];
 shotAt(ST(1), S1a, 'cut', (ctx, lt, t) => {   // a crane down into the ashram by day: disciples at work; Mohan slumped on the charpai, grumbling to the one sweeping
   _T = t; setMood('forest', t, {});
-  rigPath(t, [[[FX - 4.2, 2.9, 7.0], [FX - 4.8, .6, -2.2], 48], [[FX - 5.2, 2.4, 4.4], [FX - 5.5, .8, -1.8], 44], [[FX - 5.7, 1.45, 3.0], [FX - 5.65, .9, -1.7], 42]], KS(lt, 0, S1a - ST(1)), { hand: .008 });
+  rigPath(t, [[[FX - 4.2, 2.9, 7.0], [FX - 4.8, .6, -2.2], 48], [[FX - 4.7, 2.4, 4.8], [FX - 5.2, .8, -1.8], 46], [[FX - 4.8, 1.5, 3.9], [FX - 5.3, .9, -1.6], 45]], KS(lt, 0, S1a - ST(1)), { hand: .008 });
   draw3D(ctx, { bloom: .4 });
   crowdPass(ctx, ashramCrowd(t), FORP([FX, 0, -2]), { blur: 1.2, near: 1.6, dim: .97, sat: 1 });
   const talk = Math.abs(Math.sin(t * 1.3)) > .4;
