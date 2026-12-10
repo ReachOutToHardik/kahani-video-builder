@@ -1,8 +1,1 @@
-{
- "id": "namak-aur-jheel",
- "state": "preview",
- "video": "",
- "note": "frames ready: approve them or ask for changes",
- "run": "https://github.com/ReachOutToHardik/kahani-video-builder/actions/runs/48615064024",
- "updated": 1796928333
-}
+{"id": "namak-aur-jheel", "state": "queued", "video": "", "note": "approved: the video is next", "run": "", "updated": 1796928501}
