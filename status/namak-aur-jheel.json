@@ -1,1 +1,25 @@
-{"id": "namak-aur-jheel", "state": "queued", "video": "", "note": "approved: the video is next", "run": "", "updated": 1796928501}
+{
+ "id": "namak-aur-jheel",
+ "state": "rendering",
+ "video": "",
+ "note": "Setting up the machine",
+ "run": "https://github.com/ReachOutToHardik/kahani-video-builder/actions/runs/48620515322",
+ "updated": 1796928498,
+ "plan": "render",
+ "steps": [
+  "Setting up the machine",
+  "Sound effects and music",
+  "Rendering the video",
+  "Publishing the video"
+ ],
+ "est": [
+  2,
+  4,
+  12,
+  1
+ ],
+ "step": 1,
+ "step_started": 1796928498,
+ "run_started": 1796928498,
+ "run_id": "48620515322"
+}
