@@ -2,9 +2,9 @@
  "id": "namak-aur-jheel",
  "state": "working",
  "video": "",
- "note": "Setting up the machine",
+ "note": "Reading the voice and the script",
  "run": "https://github.com/ReachOutToHardik/kahani-video-builder/actions/runs/48615064024",
- "updated": 1796926850,
+ "updated": 1796926914,
  "plan": "frames",
  "steps": [
   "Setting up the machine",
@@ -20,8 +20,8 @@
   8,
   2
  ],
- "step": 1,
- "step_started": 1796926850,
+ "step": 2,
+ "step_started": 1796926914,
  "run_started": 1796926850,
  "run_id": "48615064024"
 }
