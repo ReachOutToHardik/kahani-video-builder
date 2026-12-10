@@ -1,0 +1,10 @@
+# renders and big intermediates stay out of git (the video is published as a GitHub release)
+reels/*/audio/*.wav
+reels/*/*.mp4
+reels/*/stills/
+reels/*/audio.py
+node_modules/
+claude-log.jsonl
+__pycache__/
+.claude/settings.local.json
+.studio_token

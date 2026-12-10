@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kahani Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f4f0;--card:#fff;--line:#e4e2dc;--line2:#efede8;--ink:#16171c;--mute:#6b6b72;--soft:#9a9aa2;--navy:#27296d;--navy2:#3a3d8f;
+--green:#2e8b3e;--greenbg:#eaf5ec;--red:#c8323c;--redbg:#fbeceb;--amber:#a86a12;--amberbg:#fbf3e4;--blue:#2a59c9;--bluebg:#eaf0fc}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Poppins,system-ui,sans-serif}
+.hi{font-family:Hind,Poppins,"Nirmala UI",sans-serif}
+a{color:var(--navy)}button{font:inherit}
+/* top bar */
+.top{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top .in{max-width:1180px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px}
+.top img{height:26px;display:block}.top .sep{width:1px;height:22px;background:var(--line)}
+.top .app{font-weight:600;font-size:15px;letter-spacing:.2px}
+.top .sync{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--mute);font-size:12.5px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green)}.dot.err{background:var(--red)}.dot.busy{background:var(--amber);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.tabs{max-width:1180px;margin:0 auto;padding:0 20px;display:flex;gap:4px}
+.tabs button{border:0;background:none;padding:10px 12px 11px;color:var(--mute);font-weight:500;cursor:pointer;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--navy)}
+.tabs .n{display:inline-block;min-width:18px;padding:0 6px;margin-left:6px;border-radius:9px;background:var(--line2);color:var(--mute);font-size:11.5px;line-height:18px;text-align:center}
+.tabs .n.live{background:var(--amberbg);color:var(--amber)}
+main{max-width:1180px;margin:0 auto;padding:22px 20px 80px}
+.view{display:none}.view.on{display:block}
+h2{font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--mute);margin:26px 0 10px}
+h2:first-child{margin-top:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.pad{padding:18px}
+/* controls */
+.seg{display:inline-flex;background:var(--line2);border-radius:8px;padding:3px}
+.seg button{border:0;background:none;padding:7px 14px;border-radius:6px;cursor:pointer;color:var(--mute);font-weight:500}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+input,textarea,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--navy2);box-shadow:0 0 0 3px rgba(39,41,109,.08)}
+textarea{resize:vertical}
+label.f{display:block;font-size:12px;color:var(--mute);margin-bottom:4px;font-weight:500}
+.btn{border:1px solid transparent;border-radius:8px;padding:9px 15px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;white-space:nowrap}
+.btn.pri{background:var(--navy);color:#fff}.btn.pri:hover{background:var(--navy2)}
+.btn.go{background:var(--green);color:#fff}.btn.go:hover{filter:brightness(1.07)}
+.btn.sec{background:var(--card);border-color:var(--line);color:var(--ink)}.btn.sec:hover{border-color:#cfccc4}
+.btn.txt{background:none;color:var(--mute);padding:9px 8px}.btn.txt:hover{color:var(--ink)}
+.btn:disabled{opacity:.55;cursor:default}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grow{flex:1;min-width:200px}
+.meta{color:var(--mute);font-size:12.5px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:20px;background:var(--line2);color:var(--mute);white-space:nowrap}
+.pill.amber{background:var(--amberbg);color:var(--amber)}.pill.blue{background:var(--bluebg);color:var(--blue)}
+.pill.green{background:var(--greenbg);color:var(--green)}.pill.red{background:var(--redbg);color:var(--red)}
+/* composer */
+.composer{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:end}
+.composer .opts{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+@media(max-width:760px){.composer{grid-template-columns:1fr}}
+/* batches + scripts */
+.batch{margin-bottom:18px}
+.bhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 2px 10px}
+.bhead b{font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.script{display:flex;flex-direction:column}
+.script .head{padding:16px 18px 10px;border-bottom:1px solid var(--line2)}
+.script h3{margin:0 0 4px;font:600 19px/1.35 Hind,Poppins,sans-serif}
+.script .pitch{font-size:12.5px;color:var(--mute)}
+.lines{padding:12px 18px;flex:1}
+.ln{display:flex;gap:8px;align-items:baseline;padding:3px 0;font:400 16px/1.65 Hind,Poppins,sans-serif}
+.tag{flex:none;font:500 10.5px/1 Poppins,sans-serif;color:var(--soft);border:1px solid var(--line);border-radius:4px;padding:3px 5px;text-transform:lowercase;transform:translateY(-2px)}
+.script textarea{border:0;border-radius:0;min-height:300px;font:400 15px/1.65 Hind,Poppins,sans-serif;padding:12px 18px}
+.script .foot{border-top:1px solid var(--line2);padding:10px 12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.count{margin-right:auto;padding-left:6px}
+.count.warn{color:var(--amber)}.count.ok{color:var(--green)}
+.use{border-top:1px solid var(--line2);background:#fbfaf8;padding:16px 18px;display:none;border-radius:0 0 10px 10px}
+.use.open{display:block}
+.howto{display:grid;gap:6px;margin-bottom:14px}
+.howto div{display:flex;gap:10px;font-size:13px}.howto i{font-style:normal;width:20px;height:20px;border-radius:50%;background:var(--navy);color:#fff;font-size:11px;display:grid;place-items:center;flex:none}
+.drop{display:flex;align-items:center;gap:12px;border:1.5px dashed #cdc9c0;border-radius:8px;padding:14px;cursor:pointer;background:var(--card)}
+.drop:hover{border-color:var(--navy2)}.drop.has{border-style:solid;border-color:var(--green);background:var(--greenbg)}
+.drop .ic{width:34px;height:34px;border-radius:8px;background:var(--line2);display:grid;place-items:center;flex:none}
+.drop.has .ic{background:#fff}
+/* reels */
+.reel{margin-bottom:16px;overflow:hidden}
+.rhead{padding:16px 18px;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.rhead h3{margin:0;font:600 19px/1.3 Hind,Poppins,sans-serif}
+.rhead .meta{margin-top:2px}
+.rhead .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.stepper{display:flex;padding:0 18px 16px;gap:0}
+.stp{flex:1;position:relative;font-size:12px;color:var(--soft);padding-top:22px;text-align:center}
+.stp:before{content:"";position:absolute;top:8px;left:0;right:0;height:2px;background:var(--line)}
+.stp:first-child:before{left:50%}.stp:last-child:before{right:50%}
+.stp span{position:absolute;top:2px;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;background:var(--card);border:2px solid var(--line)}
+.stp.done{color:var(--ink)}.stp.done span{background:var(--green);border-color:var(--green)}.stp.done:before{background:var(--green)}
+.stp.cur{color:var(--ink);font-weight:600}.stp.cur span{border-color:var(--navy);background:var(--card);box-shadow:0 0 0 4px rgba(39,41,109,.12)}
+.stp.cur:before{background:linear-gradient(90deg,var(--green) 50%,var(--line) 50%)}
+.stp.fail span{border-color:var(--red);background:var(--red)}
+.prog{margin:0 18px 16px;border:1px solid var(--line2);border-radius:8px;padding:14px;background:#fbfaf8}
+.prog .top2{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.prog .now{font-weight:600}.prog .eta{color:var(--mute);font-size:12.5px}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--navy);border-radius:3px;transition:width .8s ease}
+.bar i:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:sheen 1.6s linear infinite}
+@keyframes sheen{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.bar.idle i{width:30%!important;animation:slide 1.3s ease-in-out infinite}
+@keyframes slide{0%{left:-30%}100%{left:100%}}
+.checklist{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.checklist li{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--soft)}
+.checklist li.done{color:var(--mute)}.checklist li.cur{color:var(--ink);font-weight:500}
+.checklist .mk{width:16px;height:16px;flex:none;display:grid;place-items:center}
+.checklist li.done .mk{color:var(--green)}
+.checklist .t{margin-left:auto;font-size:12px;color:var(--soft);font-weight:400}
+.spin{width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--navy);border-radius:50%;animation:rot .8s linear infinite;display:inline-block}
+@keyframes rot{to{transform:rotate(360deg)}}
+.ring{width:9px;height:9px;border:1.5px solid #cfccc4;border-radius:50%}
+.frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px;padding:0 18px 14px}
+.frames figure{margin:0;position:relative}
+.frames img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:6px;border:1px solid var(--line);display:block;cursor:zoom-in;background:var(--line2)}
+.frames figcaption{position:absolute;left:5px;bottom:5px;background:rgba(22,23,28,.72);color:#fff;font-size:10.5px;padding:1px 6px;border-radius:4px}
+details.notes{margin:0 18px 14px}details.notes summary{cursor:pointer;color:var(--mute);font-size:12.5px}
+pre{white-space:pre-wrap;margin:8px 0 0;background:#fbfaf8;border:1px solid var(--line2);border-radius:8px;padding:10px 12px;font:12.5px/1.6 ui-monospace,Consolas,monospace;color:#3b3b42}
+.actions{border-top:1px solid var(--line2);padding:12px 18px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#fdfcfa}
+.ask{padding:0 18px 14px;display:none}.ask.open{display:block}
+.errbox{margin:0 18px 14px;border:1px solid #f0cfcc;background:var(--redbg);border-radius:8px;padding:12px 14px;color:#7d1f25;font-size:13px}
+.errbox pre{background:#fff;border-color:#f0cfcc}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.wait{padding:22px 18px;display:flex;gap:14px;align-items:center}
+/* finished videos */
+.ready{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:14px}
+@media(max-width:520px){.ready{grid-template-columns:1fr}}
+.done{display:flex;gap:18px;padding:16px;align-items:flex-start}
+.poster{position:relative;width:150px;flex:none;aspect-ratio:9/16;border-radius:8px;overflow:hidden;background:#111;cursor:pointer}
+.poster img,.poster video{width:100%;height:100%;object-fit:cover;display:block}
+.poster .play{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.45))}
+.poster .play span{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.94);display:grid;place-items:center;color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.done .info{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.done h3{margin:2px 0 0;font:600 20px/1.3 Hind,Poppins,sans-serif}
+.done .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.done .links{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px}
+.done .links button,.done .links a{background:none;border:0;padding:0;color:var(--mute);font-size:12.5px;cursor:pointer;text-decoration:none}
+.done .links button:hover,.done .links a:hover{color:var(--ink)}
+.done .ask{padding:8px 0 0}.card>.frames{padding:0 16px 16px;border-top:1px solid var(--line2);padding-top:14px}
+@media(max-width:520px){.done{flex-direction:column}.poster{width:100%;max-width:260px;margin:0 auto}}
+/* zoom, toast, login */
+#zoom{position:fixed;inset:0;background:rgba(14,15,20,.88);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+#zoom img{max-height:100%;max-width:100%;border-radius:10px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;opacity:0;transition:.25s;z-index:30;max-width:92vw}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#login{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;z-index:40;padding:20px}
+#login .card{width:100%;max-width:360px;padding:28px}
+#login img{height:34px;margin-bottom:18px}
+.skel{height:120px;border-radius:10px;background:linear-gradient(90deg,var(--line2),#f7f6f2,var(--line2));background-size:200% 100%;animation:sk 1.4s linear infinite;margin-bottom:12px}
+@keyframes sk{to{background-position:-200% 0}}
+.word{font-family:'Hind','Nirmala UI',sans-serif;font-weight:700;font-size:22px;letter-spacing:.5px;color:var(--ink,#1a1a1a)}
+</style></head>
+<body>
+<div class="top"><div class="in">
+  <div class="word">कहानी</div><div class="sep"></div><div class="app">Reel Studio</div>
+  <div class="sync"><span class="dot busy" id="dot"></span><span id="sync">Connecting…</span></div>
+</div>
+<div class="tabs"><button class="on" data-v="scripts">Scripts</button><button data-v="reels">Production<span class="n" id="nreels">0</span></button></div></div>
+
+<main>
+  <section class="view on" id="v-scripts">
+    <h2>New batch</h2>
+    <div class="card pad">
+      <div class="composer">
+        <div>
+          <div class="row" style="margin-bottom:12px"><div class="seg" id="kind"><button data-k="moral" class="on">Moral</button><button data-k="horror">Horror</button><button data-k="raja">Raja</button><button data-k="teaching">Teaching</button></div></div>
+          <label class="f" for="idea">Idea or draft (optional)</label>
+          <textarea id="idea" rows="2" placeholder="e.g. a gatekeeper runs at a train with his lantern. Leave empty for fresh ideas."></textarea>
+        </div>
+        <div class="opts">
+          <div><label class="f">Scripts</label><select id="count" style="width:76px"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+          <div><label class="f">Model</label><select id="model" style="width:150px"><option value="claude-opus-5-5">Opus 5.5</option><option value="claude-sonnet-5-5">Sonnet 5.5 · cheaper</option></select></div>
+          <button class="btn pri" id="gen">Write scripts</button>
+        </div>
+      </div>
+    </div>
+    <h2>Scripts</h2>
+    <div id="requests"><div class="skel"></div><div class="skel"></div></div>
+  </section>
+  <section class="view" id="v-reels"><div id="reels"><div class="skel"></div></div></section>
+</main>
+
+<div id="zoom" onclick="this.style.display='none'"><img alt=""></div>
+<div id="toast"></div>
+<div id="login"><div class="card"><div class="word" style="margin-bottom:10px">कहानी</div><div style="font-weight:600;font-size:17px;margin-bottom:4px">Reel Studio</div>
+  <div class="meta" style="margin-bottom:16px">Sign in to continue</div>
+  <form id="lf"><input type="password" id="pw" placeholder="Password" autocomplete="current-password"><div id="lerr" class="meta" style="color:var(--red);min-height:20px;margin:6px 0"></div>
+  <button class="btn pri" style="width:100%;justify-content:center">Sign in</button></form></div></div>
+
+<script>
+const TOKEN = '__TOKEN__';
+let S = { requests: [], reels: [] }, kind = 'moral', timer, first = true;
+const UI = { open: {}, edit: {}, ask: {}, files: {}, drafts: {}, busy: {}, frames: {} };
+const $ = s => document.querySelector(s);
+const el = (tag, a = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(a)) { if (v == null) continue; if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else if (k === 'html') e.innerHTML = v; else if (k.startsWith('on')) e[k] = v; else e.setAttribute(k, v); } kids.flat().forEach(c => c != null && c !== false && e.append(c)); return e; };
+const svg = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', '16'); s.setAttribute('height', '16'); s.innerHTML = d; return s; };
+const ICON = { check: '<path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+  mic: '<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+  play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>' };
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 3200); }
+async function api(path, body) {
+  const r = await fetch(path, { method: body ? 'POST' : 'GET', credentials: 'same-origin', headers: { 'X-Studio-Token': TOKEN, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({ error: 'Unexpected reply (' + r.status + ')' }));
+  if (r.status === 401) { showLogin(); throw new Error('Please sign in'); }
+  if (!r.ok) throw new Error(j.error || r.statusText); return j;
+}
+const now = () => Date.now() / 1000;
+const mins = s => s < 90 ? 'under 2 min' : Math.round(s / 60) + ' min';
+const ago = t => { if (!t) return ''; const s = now() - t; return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' d ago'; };
+const KIND = { moral: 'Moral', horror: 'Horror', raja: 'Raja', teaching: 'Teaching' };
+const ACTIVE = ['queued', 'working', 'rendering', 'writing'];
+async function busy(btn, label, fn) { const old = btn.innerHTML; btn.disabled = true; btn.replaceChildren(el('span', { class: 'spin', style: 'border-top-color:currentColor;border-color:rgba(255,255,255,.35);border-top-color:#fff' }), label); try { await fn(); } catch (e) { toast(e.message); } finally { btn.disabled = false; btn.innerHTML = old; } }
+
+// ---- progress: which step, how far, time left (from the step plan the GitHub run reports) ----
+function progress(st, fallbackPlan) {
+  const box = el('div', { class: 'prog' });
+  if (!st.steps) {   // pushed, but GitHub hasn't picked it up yet
+    box.append(el('div', { class: 'top2' }, el('div', { class: 'now', text: st.note || 'Waiting for GitHub to start' }), el('div', { class: 'eta', text: 'usually starts within a minute' })),
+      el('div', { class: 'bar idle' }, el('i')));
+    if (fallbackPlan) box.append(el('div', { class: 'meta', style: 'margin-top:10px', text: fallbackPlan }));
+    return box;
+  }
+  const est = st.est.map(m => m * 60), i = st.step - 1, inStep = Math.max(0, now() - st.step_started);
+  const done = est.slice(0, i).reduce((a, b) => a + b, 0), total = est.reduce((a, b) => a + b, 0);
+  const cur = Math.min(inStep, est[i] * .92), left = Math.max(est[i] - inStep, 40) + est.slice(i + 1).reduce((a, b) => a + b, 0);
+  const pct = Math.min(97, (done + cur) / total * 100);
+  const over = inStep > est[i] * 1.6;
+  box.append(el('div', { class: 'top2' },
+      el('div', { class: 'now', text: `Step ${st.step} of ${st.steps.length} · ${st.steps[i]}` }),
+      el('div', { class: 'eta', text: (over ? 'taking longer than usual · ' : 'about ' + mins(left) + ' left · ') + 'started ' + ago(st.run_started) })),
+    el('div', { class: 'bar' }, el('i', { style: `width:${pct}%` })));
+  const ul = el('ul', { class: 'checklist' });
+  st.steps.forEach((name, k) => ul.append(el('li', { class: k < i ? 'done' : k === i ? 'cur' : '' },
+    el('span', { class: 'mk' }, k < i ? svg(ICON.check) : k === i ? el('span', { class: 'spin' }) : el('span', { class: 'ring' })),
+    name, el('span', { class: 't', text: k < i ? 'done' : '~' + st.est[k] + ' min' }))));
+  box.append(ul);
+  return box;
+}
+
+// ---- scripts ----
+function scriptLines(text) {
+  const box = el('div', { class: 'lines' });
+  text.split('\n').filter(l => l.trim()).forEach(l => {
+    const m = l.match(/^\s*\[([^\]]+)\]\s*(.*)$/);
+    box.append(el('div', { class: 'ln' }, m ? el('span', { class: 'tag', text: m[1] }) : null, el('span', { text: m ? m[2] : l })));
+  });
+  return box;
+}
+function countLabel(n) { return n < 800 ? [`${n} chars · short, aim for 800–900`, 'warn'] : n > 950 ? [`${n} chars · long, aim for 800–900`, 'warn'] : [`${n} chars · about 1 min`, 'ok']; }
+function scriptCard(r, s, i) {
+  const key = r.id + ':' + i; UI.drafts[key] ??= s.script;
+  const [ct, cc] = countLabel(UI.drafts[key].length);
+  const count = el('span', { class: 'meta count ' + cc, text: ct });
+  const body = UI.edit[key]
+    ? el('textarea', { class: 'hi', oninput: e => { UI.drafts[key] = e.target.value; const [t, c] = countLabel(e.target.value.length); count.textContent = t; count.className = 'meta count ' + c; } })
+    : scriptLines(UI.drafts[key]);
+  if (UI.edit[key]) body.value = UI.drafts[key];
+  // the "use it" drawer: record, upload, go
+  const nameIn = el('input', { value: UI.drafts[key + ':name'] ?? (s.name || ''), oninput: e => UI.drafts[key + ':name'] = e.target.value });
+  const notes = el('textarea', { rows: 2, placeholder: 'Anything for the video: places, characters, what to show (optional)', oninput: e => UI.drafts[key + ':notes'] = e.target.value }); notes.value = UI.drafts[key + ':notes'] || '';
+  const f = UI.files[key];
+  const fileIn = el('input', { type: 'file', accept: '.mp3,.m4a,audio/mpeg,audio/mp4', style: 'display:none', onchange: e => { UI.files[key] = e.target.files[0]; render(); } });
+  const drop = el('label', { class: 'drop' + (f ? ' has' : '') }, fileIn, el('span', { class: 'ic' }, svg(ICON.mic)),
+    el('span', {}, el('div', { style: 'font-weight:500', text: f ? f.name : 'Choose the ElevenLabs mp3' }), el('div', { class: 'meta', text: f ? (f.size / 1048576).toFixed(1) + ' MB · ready' : 'or drop it here' })));
+  drop.ondragover = e => { e.preventDefault(); }; drop.ondrop = e => { e.preventDefault(); const x = e.dataTransfer.files[0]; if (x) { UI.files[key] = x; render(); } };
+  const go = el('button', { class: 'btn go', text: 'Upload and make the frames', onclick: () => busy(go, 'Uploading…', async () => {
+    const file = UI.files[key]; if (!file) throw new Error('Choose the mp3 first');
+    const buf = new Uint8Array(await file.arrayBuffer()); let bin = ''; for (let j = 0; j < buf.length; j += 32768) bin += String.fromCharCode.apply(null, buf.subarray(j, j + 32768));
+    await api('/api/start', { name: nameIn.value.trim().toLowerCase(), title: s.title, kind: s.kind || r.kind, script: UI.drafts[key], notes: notes.value, request: r.id, model: r.model, ext: file.name.split('.').pop(), audio: btoa(bin) });
+    delete UI.files[key]; UI.open[key] = false; toast('Uploaded. The frames are being made; follow it in Production.'); switchTab('reels'); load(true);
+  }) });
+  const use = el('div', { class: 'use' + (UI.open[key] ? ' open' : '') },
+    el('div', { class: 'howto' }, el('div', {}, el('i', { text: '1' }), 'Copy the text and record it on the ElevenLabs website.'), el('div', {}, el('i', { text: '2' }), 'Download the mp3 and add it here.')),
+    el('div', { class: 'row', style: 'margin-bottom:10px;align-items:flex-start' }, el('div', { class: 'grow' }, el('label', { class: 'f', text: 'Reel name (lowercase, dashes)' }), nameIn)),
+    el('div', { style: 'margin-bottom:10px' }, drop), el('div', { style: 'margin-bottom:12px' }, notes), go);
+  return el('div', { class: 'card script' },
+    el('div', { class: 'head' }, el('h3', { text: s.title || 'Script ' + (i + 1) }), el('div', { class: 'pitch', text: s.pitch || '' })),
+    body,
+    el('div', { class: 'foot' }, count,
+      el('button', { class: 'btn txt', onclick: async e => { await navigator.clipboard.writeText(UI.drafts[key]); toast('Copied. Paste it into ElevenLabs.'); } }, svg(ICON.copy), 'Copy'),
+      el('button', { class: 'btn txt', text: UI.edit[key] ? 'Done' : 'Edit', onclick: () => { UI.edit[key] = !UI.edit[key]; render(); } }),
+      el('button', { class: 'btn pri', text: UI.open[key] ? 'Close' : 'Use this script', onclick: () => { UI.open[key] = !UI.open[key]; render(); } })),
+    use);
+}
+function renderRequests() {
+  const box = $('#requests'); box.replaceChildren();
+  if (!S.requests.length) return box.append(el('div', { class: 'card empty', text: 'No scripts yet. Write a batch above.' }));
+  for (const r of S.requests) {
+    const st = r.status || {}, ready = r.scripts.length > 0;
+    const head = el('div', { class: 'bhead' }, el('b', { text: KIND[r.kind] || r.kind }),
+      ready ? el('span', { class: 'pill green', text: r.scripts.length + ' scripts' }) : st.state === 'failed' ? el('span', { class: 'pill red', text: 'failed' }) : el('span', { class: 'pill amber', text: 'writing' }),
+      el('span', { class: 'meta', text: (r.idea ? '“' + r.idea.slice(0, 80) + (r.idea.length > 80 ? '…' : '') + '” · ' : '') + ago(r.created) }));
+    const wrap = el('div', { class: 'batch' }, head);
+    if (ready) { const g = el('div', { class: 'grid' }); r.scripts.forEach((s, i) => g.append(scriptCard(r, s, i))); wrap.append(g); }
+    else if (st.state === 'failed') wrap.append(el('div', { class: 'card' }, el('div', { class: 'errbox', style: 'margin:14px' }, 'Writing failed.', st.log ? el('pre', { text: st.log }) : null)));
+    else wrap.append(el('div', { class: 'card', style: 'padding-top:14px' }, progress(st, 'Claude writes the scripts on GitHub, about 2–3 min.')));
+    box.append(wrap);
+  }
+}
+
+// ---- reels ----
+function stage(r) {   // 0 voice · 1 frames · 2 approval · 3 video · 4 all done
+  const s = r.status || {}, st = s.state;
+  if (st === 'done') return 4;
+  if (st === 'rendering' || s.plan === 'render' || /approved/.test(s.note || '')) return 3;
+  if (st === 'preview') return 2;
+  return 1;
+}
+function reelCard(r) {
+  const s = r.status || {}, st = s.state || (r.has_take ? 'queued' : ''), stg = stage(r), failed = st === 'failed';
+  const PILL = { queued: ['amber', 'queued'], working: ['amber', 'making frames'], rendering: ['amber', 'making video'], preview: ['blue', 'review frames'], done: ['green', 'video ready'], failed: ['red', 'failed'] };
+  const [pc, pt] = PILL[st] || ['', 'waiting'];
+  const card = el('div', { class: 'card reel' },
+    el('div', { class: 'rhead' }, el('div', {}, el('h3', { text: r.title }), el('div', { class: 'meta', text: r.name + (s.updated ? ' · updated ' + ago(s.updated) : '') })),
+      el('div', { class: 'right' }, el('span', { class: 'pill ' + pc, text: pt }), s.run ? el('a', { class: 'btn txt', href: s.run, target: '_blank', rel: 'noopener', text: 'Run log' }) : null)));
+  const stp = el('div', { class: 'stepper' });
+  ['Voice', 'Frames', 'Your approval', 'Video'].forEach((n, k) => stp.append(el('div', { class: 'stp ' + (k < stg ? 'done' : k === stg ? (failed ? 'fail' : 'cur') : '') }, el('span'), n)));
+  card.append(stp);
+  if (ACTIVE.includes(st)) card.append(progress(s, stg === 3 ? 'Sound, music and the render: about 20 min once it starts.' : 'Frames: about 25 min once it starts.'));
+  if (failed) card.append(el('div', { class: 'errbox' }, el('b', { text: 'The run stopped. ' }), s.note || '', s.log ? el('pre', { text: s.log }) : null));
+  if (st === 'done' && s.video) card.append(el('div', { class: 'actions', style: 'border-top:0;background:none;padding-top:0' }, el('a', { class: 'btn go', href: s.video, target: '_blank', rel: 'noopener' }, svg(ICON.play), 'Open the video'), el('span', { class: 'meta', text: 'Opens the GitHub release with the MP4 (sign in to GitHub).' })));
+  if (r.frames.length && !ACTIVE.includes(st)) {
+    const fr = el('div', { class: 'frames' });
+    r.frames.forEach(f => { const src = `/api/preview?name=${encodeURIComponent(r.name)}&file=${encodeURIComponent(f.file)}&k=${TOKEN}&v=${encodeURIComponent(r.ver)}`;
+      fr.append(el('figure', {}, el('img', { src, loading: 'lazy', alt: '', onclick: () => { $('#zoom img').src = src; $('#zoom').style.display = 'flex'; } }), el('figcaption', { text: Math.floor(f.t / 60) + ':' + String(Math.round(f.t % 60)).padStart(2, '0') }))); });
+    card.append(fr);
+    if (r.shots) card.append(el('details', { class: 'notes', open: st === 'preview' ? '' : null }, el('summary', { text: 'Shot notes from Claude' }), el('pre', { text: r.shots })));
+  }
+  if (!ACTIVE.includes(st) && r.made) {
+    const ta = el('textarea', { rows: 3, placeholder: 'What should change? e.g. "frame 03: make Vicky bigger" · "shot 5: a bank instead of the street" · "end card: no phone"', oninput: e => UI.drafts['chg:' + r.name] = e.target.value }); ta.value = UI.drafts['chg:' + r.name] || '';
+    const send = el('button', { class: 'btn pri', text: 'Send changes', onclick: () => busy(send, 'Sending…', async () => { if (!ta.value.trim()) throw new Error('Write what to change first'); await api('/api/changes', { name: r.name, text: ta.value }); UI.drafts['chg:' + r.name] = ''; UI.ask[r.name] = false; toast('Sent. New frames are on the way.'); load(true); }) });
+    const ask = el('div', { class: 'ask' + (UI.ask[r.name] ? ' open' : '') }, ta, el('div', { class: 'row', style: 'margin-top:8px' }, send, el('span', { class: 'meta', text: 'You get new frames to check before any video is made.' })));
+    const acts = el('div', { class: 'actions' });
+    if (st === 'preview') { const ok = el('button', { class: 'btn go', onclick: () => busy(ok, 'Approving…', async () => { await api('/api/approve', { name: r.name }); toast('Approved. The video is being made.'); load(true); }) }, svg(ICON.check), 'Approve and make the video'); acts.append(ok); }
+    if (failed) acts.append(el('button', { class: 'btn sec', text: 'Try again', onclick: e => busy(e.currentTarget, 'Sending…', async () => { await api('/api/changes', { name: r.name, text: 'The last run failed. Look at what failed, fix it, and continue.' }); toast('Retrying.'); load(true); }) }));
+    acts.append(el('button', { class: 'btn sec', text: UI.ask[r.name] ? 'Cancel' : 'Request changes', onclick: () => { UI.ask[r.name] = !UI.ask[r.name]; render(); } }));
+    card.append(ask, acts);
+  }
+  return card;
+}
+const vidURL = (r, dl) => `/api/video?name=${encodeURIComponent(r.name)}&k=${TOKEN}${dl ? '&dl=1' : ''}`;
+const frameURL = (r, f) => `/api/preview?name=${encodeURIComponent(r.name)}&file=${encodeURIComponent(f.file)}&k=${TOKEN}&v=${encodeURIComponent(r.ver)}`;
+function doneCard(r) {
+  const s = r.status || {};
+  const cover = r.frames[0] ? frameURL(r, r.frames[0]) : '';
+  const poster = el('div', { class: 'poster', title: 'Play' }, cover ? el('img', { src: cover, alt: '' }) : null, el('div', { class: 'play' }, el('span', {}, svg(ICON.play))));
+  poster.onclick = () => { poster.replaceChildren(el('video', { src: vidURL(r), controls: '', autoplay: '', playsinline: '', poster: cover || null })); poster.onclick = null; poster.style.cursor = 'default'; };
+  const ta = el('textarea', { rows: 3, placeholder: 'What should change? You get new frames to check before a new video is made.', oninput: e => UI.drafts['chg:' + r.name] = e.target.value }); ta.value = UI.drafts['chg:' + r.name] || '';
+  const send = el('button', { class: 'btn pri', text: 'Send changes', onclick: () => busy(send, 'Sending…', async () => { if (!ta.value.trim()) throw new Error('Write what to change first'); await api('/api/changes', { name: r.name, text: ta.value }); UI.drafts['chg:' + r.name] = ''; UI.ask[r.name] = false; toast('Sent. New frames are on the way.'); load(true); }) });
+  const frames = el('div', { class: 'frames' });
+  if (UI.frames[r.name]) r.frames.forEach(f => { const src = frameURL(r, f); frames.append(el('figure', {}, el('img', { src, loading: 'lazy', alt: '', onclick: () => { $('#zoom img').src = src; $('#zoom').style.display = 'flex'; } }), el('figcaption', { text: Math.floor(f.t / 60) + ':' + String(Math.round(f.t % 60)).padStart(2, '0') }))); });
+  const top = el('div', { class: 'done' }, poster,
+    el('div', { class: 'info' },
+      el('div', { class: 'row' }, el('span', { class: 'pill green', text: 'Ready to post' }), r.kind ? el('span', { class: 'meta', text: KIND[r.kind] || r.kind }) : null),
+      el('h3', { text: r.title }),
+      el('div', { class: 'meta', text: 'Finished ' + ago(s.updated) }),
+      el('div', { class: 'btns' },
+        el('a', { class: 'btn go', href: vidURL(r, true), download: r.name + '.mp4' }, svg('<path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'), 'Download MP4'),
+        el('button', { class: 'btn sec', text: UI.ask[r.name] ? 'Cancel' : 'Request changes', onclick: () => { UI.ask[r.name] = !UI.ask[r.name]; render(); } })),
+      UI.ask[r.name] ? el('div', { class: 'ask open' }, ta, el('div', { class: 'row', style: 'margin-top:8px' }, send)) : null,
+      el('div', { class: 'links' },
+        r.frames.length ? el('button', { text: (UI.frames[r.name] ? 'Hide' : 'View') + ' frames (' + r.frames.length + ')', onclick: () => { UI.frames[r.name] = !UI.frames[r.name]; render(); } }) : null,
+        s.video ? el('a', { href: s.video, target: '_blank', rel: 'noopener', text: 'GitHub release' }) : null,
+        s.run ? el('a', { href: s.run, target: '_blank', rel: 'noopener', text: 'Run log' }) : null)));
+  return el('div', { class: 'card', style: UI.frames[r.name] ? 'grid-column:1/-1' : null }, top, UI.frames[r.name] ? frames : null);
+}
+function renderReels() {
+  const box = $('#reels'); box.replaceChildren();
+  const live = S.reels.filter(r => ACTIVE.includes(r.status?.state) || r.status?.state === 'preview').length;
+  $('#nreels').textContent = S.reels.length; $('#nreels').className = 'n' + (live ? ' live' : '');
+  if (!S.reels.length) return box.append(el('div', { class: 'card empty', text: 'Nothing in production. Pick a script and add its voice.' }));
+  const done = S.reels.filter(r => r.status?.state === 'done'), wip = S.reels.filter(r => r.status?.state !== 'done');
+  if (wip.length) { box.append(el('h2', { text: 'In progress' })); wip.forEach(r => box.append(reelCard(r))); }
+  if (done.length) { box.append(el('h2', { text: 'Ready to post' })); const g = el('div', { class: 'ready' }); done.forEach(r => g.append(doneCard(r))); box.append(g); }
+}
+function render() { renderRequests(); renderReels(); }
+
+// ---- tabs, composer, login, polling ----
+function switchTab(v) { document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v)); try { localStorage.setItem('tab', v); } catch {} }
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => switchTab(b.dataset.v));
+try { const t = localStorage.getItem('tab'); if (t) switchTab(t); } catch {}
+document.querySelectorAll('#kind button').forEach(b => b.onclick = () => { document.querySelectorAll('#kind button').forEach(x => x.classList.remove('on')); b.classList.add('on'); kind = b.dataset.k; });
+$('#gen').onclick = () => busy($('#gen'), 'Sending…', async () => { await api('/api/generate', { kind, idea: $('#idea').value, count: +$('#count').value, model: $('#model').value }); $('#idea').value = ''; toast('Claude is writing your scripts (about 2–3 min).'); load(true); });
+function showLogin() { $('#login').style.display = 'flex'; setTimeout(() => $('#pw').focus(), 50); }
+$('#lf').onsubmit = async e => { e.preventDefault(); $('#lerr').textContent = ''; try { const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('#pw').value }) }); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Could not sign in'); $('#login').style.display = 'none'; load(true); } catch (x) { $('#lerr').textContent = x.message; } };
+async function load(force) {
+  clearTimeout(timer);
+  $('#dot').className = 'dot busy';
+  try {
+    S = await api('/api/state' + (force ? '?force=1' : ''));
+    $('#dot').className = S.pull_error ? 'dot err' : 'dot'; $('#sync').textContent = S.pull_error ? S.pull_error : 'Synced ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    if (canRender() || first) render();
+    if (first) { first = false; if (S.reels.some(r => ACTIVE.includes(r.status?.state) || r.status?.state === 'preview') && !localStorage.getItem('tab')) switchTab('reels'); }
+  } catch (e) { $('#dot').className = 'dot err'; $('#sync').textContent = e.message; }
+  const active = S.requests.some(r => !r.scripts.length && r.status?.state !== 'failed') || S.reels.some(r => ACTIVE.includes(r.status?.state));
+  timer = setTimeout(load, active ? 10000 : 40000);
+}
+function canRender() {   // don't redraw under the user's typing or a playing video
+  const a = document.activeElement, typing = a && ['TEXTAREA', 'INPUT', 'SELECT'].includes(a.tagName) && a.id !== 'pw';
+  return !typing && ![...document.querySelectorAll('.poster video')].some(v => !v.paused);
+}
+setInterval(() => { if (canRender()) { if (S.reels.some(r => ACTIVE.includes(r.status?.state)) || S.requests.some(r => !r.scripts.length)) render(); } }, 15000);   // keep "time left" fresh between syncs
+load();
+</script>
+</body></html>

@@ -1,0 +1,12 @@
+# ---- "पहरा": the night, the fear, the lights out, the message, 2 a.m., the morning, the truth, the window, the moral ----
+night(0, ST(1))
+doubt(ST(1), ST(2), .4)
+tense(ST(2), ST(3))
+night(ST(3), ST(5))
+tense(ST(5), ST(6))
+searching(ST(6), ST(7), .4)
+sting(CUE['sharabi7'])
+sad(ST(7), ST(8))
+resolve(CUE['khade7'])
+sad(ST(8), ST(9))
+ending(ST(9), 65.6)

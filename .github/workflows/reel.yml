@@ -1,0 +1,205 @@
+name: Make reel
+
+# Starts when inbox/<name>/ gets a voice take (take.mp3) or a changes.md, from the studio page or an upload,
+# or by hand: Actions tab -> "Make reel" -> Run workflow.
+on:
+  push:
+    branches: [main]
+    paths: ['inbox/**']
+  workflow_dispatch:
+    inputs:
+      reel:
+        description: 'Reel name (the folder in inbox/)'
+        required: true
+      changes:
+        description: 'Changes to make (leave empty for a new reel)'
+        required: false
+        default: ''
+      model:
+        description: 'Claude model'
+        type: choice
+        options: [claude-opus-5-5, claude-sonnet-5-5]
+        default: claude-opus-5-5
+
+permissions:
+  contents: write          # commit the reel's sources and status back, publish the video as a release
+
+concurrency:
+  group: kahani-factory
+  cancel-in-progress: false
+
+jobs:
+  reel:
+    # people with write access (the repo's members) start runs; bots never do
+    if: ${{ !endsWith(github.actor, '[bot]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      REELS_DIR: ${{ github.workspace }}/reels
+      BASH_DEFAULT_TIMEOUT_MS: '900000'
+      BASH_MAX_TIMEOUT_MS: '3600000'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Which reel
+        id: pick
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          IN_REEL: ${{ inputs.reel }}
+          IN_CHANGES: ${{ inputs.changes }}
+          IN_MODEL: ${{ inputs.model }}
+        run: |
+          : > /tmp/changes.txt; model=claude-opus-5-5; mode=preview
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            name="$IN_REEL"; model="${IN_MODEL:-claude-opus-5-5}"; printf '%s' "$IN_CHANGES" > /tmp/changes.txt
+          else
+            base="$BEFORE"; git cat-file -e "$base" 2>/dev/null || base="$AFTER~1"
+            changed=$(git diff --name-only "$base" "$AFTER" -- inbox)
+            name=$(echo "$changed" | awk -F/ 'NF>2{print $2}' | grep -v '^_' | sort -u | tail -1)
+            if echo "$changed" | grep -q "^inbox/$name/approve.md$"; then mode=render
+            elif echo "$changed" | grep -q "^inbox/$name/changes.md$"; then mode=changes; cp "inbox/$name/changes.md" /tmp/changes.txt
+            else mode=preview; fi
+          fi
+          if ! [[ "$name" =~ ^[a-z0-9][a-z0-9-]*$ ]] || [ ! -d "inbox/$name" ]; then echo "No inbox/<name> to make."; echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ -z "$(find "inbox/$name" -maxdepth 1 \( -name '*.mp3' -o -name '*.wav' -o -name '*.m4a' \) 2>/dev/null)" ]; then echo "inbox/$name has no voice take yet: waiting."; echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            if [ -s /tmp/changes.txt ]; then mode=changes; elif [ -d "reels/$name" ]; then mode=render; else mode=preview; fi
+          fi
+          if [ "$mode" = preview ] && [ -d "reels/$name" ]; then echo "reels/$name exists already; send changes or approve."; echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$mode" != preview ] && [ ! -d "reels/$name" ]; then mode=preview; : > /tmp/changes.txt; fi
+          k=$(grep -m1 '^model:' "inbox/$name/brief.md" 2>/dev/null | awk '{print $2}' || true); [[ "$k" =~ ^claude-[a-z0-9-]+$ ]] && model="$k"
+          echo "reel=$name" >> "$GITHUB_OUTPUT"; echo "model=$model" >> "$GITHUB_OUTPUT"; echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "reel $name, mode $mode, model $model"
+
+      - name: Claude credentials
+        if: steps.pick.outputs.skip != '1'
+        env:
+          API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OAUTH: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          if [ -n "$API_KEY" ]; then echo "ANTHROPIC_API_KEY=$API_KEY" >> "$GITHUB_ENV"
+          elif [ -n "$OAUTH" ]; then echo "CLAUDE_CODE_OAUTH_TOKEN=$OAUTH" >> "$GITHUB_ENV"
+          else echo "Add ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN in Settings -> Secrets -> Actions"; exit 1; fi
+      - name: Status
+        if: steps.pick.outputs.skip != '1'
+        env:
+          REEL: ${{ steps.pick.outputs.reel }}
+          MODE: ${{ steps.pick.outputs.mode }}
+        run: |
+          if [ "$MODE" = render ]; then bash tools/progress.sh "$REEL" render 1; else bash tools/progress.sh "$REEL" frames 1; fi
+
+      - uses: actions/setup-python@v5
+        if: steps.pick.outputs.skip != '1'
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        if: steps.pick.outputs.skip != '1'
+        with:
+          node-version: '20'
+      - name: Cache the speech model
+        if: steps.pick.outputs.skip != '1'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: whisper-small-v1
+      - name: Install tools
+        if: steps.pick.outputs.skip != '1'
+        run: bash tools/ci_setup.sh
+
+      - name: Claude works on the reel
+        if: steps.pick.outputs.skip != '1'
+        env:
+          REEL: ${{ steps.pick.outputs.reel }}
+          MODEL: ${{ steps.pick.outputs.model }}
+          MODE: ${{ steps.pick.outputs.mode }}
+        run: |
+          d="reels/$REEL"
+          # a fresh machine: bring back the voice the preview run aligned (kept as FLAC)
+          if [ -f "$d/audio/vo.flac" ] && [ ! -f "$d/audio/vo.wav" ]; then ffmpeg -v error -y -i "$d/audio/vo.flac" -ac 1 -ar 44100 "$d/audio/vo.wav"; fi
+          case "$MODE" in
+            preview)
+              bash tools/progress.sh "$REEL" frames 2
+              TASK="This is a preview run. Make the reel '$REEL' from inbox/$REEL: follow CLAUDE.md steps 1-7 and stop after the preview (reels/$REEL/preview/ with frames.json and shots.md). Do not render." ;;
+            changes)
+              bash tools/progress.sh "$REEL" frames 2
+              TASK="This is a changes run for the reel '$REEL' (reels/$REEL exists). The user looked at the preview frames and asked for these changes: $(cat /tmp/changes.txt)
+          Apply them, re-check the stills for what you touched, and make a fresh preview (CLAUDE.md step 7). Do not render." ;;
+            render)
+              bash tools/progress.sh "$REEL" render 2
+              TASK="This is a render run. The user approved the preview of the reel '$REEL'. Do CLAUDE.md steps 8-10: the sound, the render (reels/$REEL/final.mp4) and REPORT.md." ;;
+          esac
+          claude -p "$TASK" --model "$MODEL" --max-turns 250 \
+            --allowedTools "Bash,Read,Write,Edit,Glob,Grep,Skill,TodoWrite" \
+            --output-format stream-json --verbose > claude-log.jsonl || echo "claude exited with $?"
+          if [ "$MODE" = render ]; then test -f "$d/final.mp4"; else test -f "$d/preview/frames.json"; fi
+
+      - name: Save the preview
+        if: steps.pick.outputs.skip != '1' && steps.pick.outputs.mode != 'render'
+        env:
+          REEL: ${{ steps.pick.outputs.reel }}
+        run: |
+          git add "reels/$REEL"
+          bash tools/push.sh "reel $REEL: preview (run $GITHUB_RUN_NUMBER)"
+          bash tools/set_status.sh "$REEL" preview "" "frames ready: approve them or ask for changes"
+
+      - name: Publish the video
+        if: steps.pick.outputs.skip != '1' && steps.pick.outputs.mode == 'render'
+        id: pub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REEL: ${{ steps.pick.outputs.reel }}
+        run: |
+          bash tools/progress.sh "$REEL" render 4
+          d="reels/$REEL"; tag="reel-$REEL-$GITHUB_RUN_NUMBER"
+          notes="$d/REPORT.md"; [ -f "$notes" ] || { echo "No report." > /tmp/n.md; notes=/tmp/n.md; }
+          cp "$d/final.mp4" "/tmp/$REEL.mp4"; files=("/tmp/$REEL.mp4"); [ -f "$d/stills/contact.jpg" ] && files+=("$d/stills/contact.jpg")
+          gh release create "$tag" "${files[@]}" --title "$REEL (run $GITHUB_RUN_NUMBER)" --notes-file "$notes"
+          echo "url=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Save the reel's sources
+        if: steps.pick.outputs.skip != '1' && steps.pick.outputs.mode == 'render'
+        env:
+          REEL: ${{ steps.pick.outputs.reel }}
+          URL: ${{ steps.pub.outputs.url }}
+        run: |
+          git add "reels/$REEL"
+          bash tools/push.sh "reel $REEL: run $GITHUB_RUN_NUMBER"
+          bash tools/set_status.sh "$REEL" done "$URL" "ready"
+
+      - name: Mark failed
+        if: failure() && steps.pick.outputs.reel != ''
+        env:
+          REEL: ${{ steps.pick.outputs.reel }}
+        run: |
+          git add "reels/$REEL" 2>/dev/null || true
+          bash tools/push.sh "reel $REEL: partial (failed run $GITHUB_RUN_NUMBER)" || true
+          python - "$REEL" <<'PY' || true
+          import json, sys
+          out = []
+          try:
+              for line in open('claude-log.jsonl', encoding='utf-8', errors='replace'):
+                  try: e = json.loads(line)
+                  except Exception: out.append(line.strip()); continue
+                  if e.get('type') == 'result': out.append(f"RESULT ({e.get('subtype')}): {e.get('result') or e.get('error') or ''}")
+                  elif e.get('type') == 'assistant':
+                      for c in e.get('message', {}).get('content', []):
+                          if c.get('type') == 'text': out.append(c['text'])
+          except FileNotFoundError: out.append('Claude did not start (no log). Check the setup steps in the run.')
+          open(f'status/{sys.argv[1]}.log', 'w', encoding='utf-8').write('\n'.join(out)[-3000:] or 'no output captured')
+          PY
+          git add "status/$REEL.log" 2>/dev/null || true
+          bash tools/set_status.sh "$REEL" failed "" "the run failed - details below"
+
+      - name: Keep the log
+        if: always() && steps.pick.outputs.skip != '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: claude-log-${{ steps.pick.outputs.reel }}-${{ github.run_number }}
+          path: |
+            claude-log.jsonl
+            reels/${{ steps.pick.outputs.reel }}/stills/*.jpg
+          retention-days: 14
