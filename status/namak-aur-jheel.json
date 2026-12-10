@@ -1,25 +1,8 @@
 {
  "id": "namak-aur-jheel",
- "state": "rendering",
- "video": "",
- "note": "Publishing the video",
+ "state": "done",
+ "video": "https://github.com/ReachOutToHardik/kahani-video-builder/releases/tag/reel-namak-aur-jheel-3",
+ "note": "ready",
  "run": "https://github.com/ReachOutToHardik/kahani-video-builder/actions/runs/48620515322",
- "updated": 1796939157,
- "plan": "render",
- "steps": [
-  "Setting up the machine",
-  "Sound effects and music",
-  "Rendering the video",
-  "Publishing the video"
- ],
- "est": [
-  2,
-  4,
-  12,
-  1
- ],
- "step": 4,
- "step_started": 1796939157,
- "run_started": 1796928498,
- "run_id": "48620515322"
+ "updated": 1796939179
 }
