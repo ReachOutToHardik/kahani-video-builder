@@ -58,8 +58,8 @@ The steps, in order:
 8. (Render run, after approval.) Sound: write `cues.py` and `music.py` (see "Sound" below and the examples), run
    `bash $R audio <name>`, then `bash .claude/skills/desi-score/scripts/score.sh reels/<name>`. In the reel's `master.sh`,
    set the music weight to 0.6 and the sidechain ratio to 4. Expect about -14 LUFS with peaks near -1.5 dBFS.
-9. Render: **on GitHub, don't.** After your run, the workflow renders the video on six machines in parallel
-   (`render.js shard k 6`), joins the slices, adds `audio/mix.wav` and publishes it. One machine would take over an hour
+9. Render: **on GitHub, don't.** After your run, the workflow renders the video on twelve machines in parallel
+   (`render.js shard k 12`), joins the slices, adds `audio/mix.wav` and publishes it. One machine would take over an hour
    and hit your two-hour command limit. Instead, as the final check, take stills at the start and the busiest moment of
    every shot (`bash $R stills <name> ...`), because nobody sees the frames between your run and the published video.
    Fix anything broken (a camera inside a tree, someone floating) before you finish. Only when running by hand on a PC
