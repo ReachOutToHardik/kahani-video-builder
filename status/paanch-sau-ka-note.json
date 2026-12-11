@@ -1,1 +1,25 @@
-{"id": "paanch-sau-ka-note", "state": "queued", "video": "", "note": "approved: the video is next", "run": "", "updated": 1796986180}
+{
+ "id": "paanch-sau-ka-note",
+ "state": "rendering",
+ "video": "",
+ "note": "Setting up the machine",
+ "run": "https://github.com/ReachOutToHardik/kahani-video-builder/actions/runs/48767314513",
+ "updated": 1796986175,
+ "plan": "render",
+ "steps": [
+  "Setting up the machine",
+  "Sound effects and music",
+  "Rendering the video on 6 machines",
+  "Joining and publishing"
+ ],
+ "est": [
+  2,
+  8,
+  14,
+  2
+ ],
+ "step": 1,
+ "step_started": 1796986175,
+ "run_started": 1796986175,
+ "run_id": "48767314513"
+}
