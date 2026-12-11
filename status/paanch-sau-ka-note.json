@@ -1,8 +1,1 @@
-{
- "id": "paanch-sau-ka-note",
- "state": "preview",
- "video": "",
- "note": "frames ready: approve them or ask for changes",
- "run": "https://github.com/ReachOutToHardik/kahani-video-builder/actions/runs/48761391742",
- "updated": 1796986109
-}
+{"id": "paanch-sau-ka-note", "state": "queued", "video": "", "note": "approved: the video is next", "run": "", "updated": 1796986180}
