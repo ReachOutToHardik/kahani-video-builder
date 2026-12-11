@@ -66,12 +66,31 @@ The steps, in order:
    with a GPU, use `bash $R render <name>`.
 10. Write `reels/<name>/REPORT.md`: length, loudness, what each shot shows, what you fixed, anything left or unsure.
     The workflow renders and publishes `final.mp4` with the report as the release notes.
+11. Write `reels/<name>/publish.json` for posting it as a YouTube Short (see "Posting it" below). The studio page shows it
+    with copy buttons, and it heads the release notes.
+
+## Posting it (publish.json)
+`{"title": "...", "alt_titles": ["...", "..."], "description": "...", "tags": ["...", ...]}`. Write it the way a good desi
+storytelling channel's owner would, by hand. Nothing in it may sound like AI wrote it.
+- **title**: Hindi in Devanagari (common English words in Latin), 40–70 characters. Name one concrete, specific detail
+  from the story that makes people need to know more ("₹500 के नोट पर काजल से लिखा था एक शब्द…"), and never give away the
+  twist. Allowed: one "…" or "?". Not allowed: emoji, ALL CAPS, "shocking", "must watch", "you won't believe", "AI",
+  and hashtags. Two **alt_titles** in a different angle (a question, a character's line from the story).
+- **description**: 3–5 short lines. A one-line teaser (no spoiler), the moral line from the script, one plain line that
+  asks people to subscribe for more kahaniyan, then a final line of 3–5 hashtags starting with #shorts (for example
+  #shorts #hindikahani #moralstory). Use no other hashtags and no links.
+- **tags**: 15–25 YouTube tags, all lower case, at most 450 characters together. Mix these:
+  - the story's own words (the place, the object, the hero's job);
+  - the kind (moral story, horror story, raja ki kahani, prerak prasang);
+  - broad searches: hindi kahani, hindi story, animated story, kahani in hindi, short story.
+  Use Devanagari and Roman spellings both, for example "हिंदी कहानी" and "hindi kahani". No other channels' or
+  brands' names, and nothing that isn't in the video.
 
 The workflow tells you which run this is:
 - **preview**: steps 1–7 for a new reel.
 - **changes**: `reels/<name>` exists. Apply the user's changes to the shots (or the timing), re-check the stills for
   what you touched, and make a fresh preview (step 7). Don't render.
-- **render**: the user approved the preview. Do steps 8 and 10 (and the final stills check in step 9) without
+- **render**: the user approved the preview. Do steps 8, 10 and 11 (and the final stills check in step 9) without
   changing the shots, unless the stills show something broken. Don't run `reel.sh render`.
 
 ## Writing scripts (a run with requests/<id>/request.json)

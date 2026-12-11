@@ -134,7 +134,7 @@ jobs:
           Apply them, re-check the stills for what you touched, and make a fresh preview (CLAUDE.md step 7). Do not render." ;;
             render)
               bash tools/progress.sh "$REEL" render 2
-              TASK="This is a render run. The user approved the preview of the reel '$REEL'. Do CLAUDE.md steps 8 and 10: the sound (reels/$REEL/audio/mix.wav) and REPORT.md. Do NOT run reel.sh render: after you finish, the workflow renders the video on eighteen machines in parallel." ;;
+              TASK="This is a render run. The user approved the preview of the reel '$REEL'. Do CLAUDE.md steps 8, 10 and 11: the sound (reels/$REEL/audio/mix.wav), REPORT.md and publish.json. Do NOT run reel.sh render: after you finish, the workflow renders the video on eighteen machines in parallel." ;;
           esac
           claude -p "$TASK" --model "$MODEL" --max-turns 250 \
             --allowedTools "Bash,Read,Write,Edit,Glob,Grep,Skill,TodoWrite" \
@@ -280,7 +280,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           d="reels/$REEL"; tag="reel-$REEL-$GITHUB_RUN_NUMBER"
-          notes="$d/REPORT.md"; [ -f "$notes" ] || { echo "No report." > /tmp/n.md; notes=/tmp/n.md; }
+          : > /tmp/n.md
+          if [ -f "$d/publish.json" ]; then python3 - "$d/publish.json" >> /tmp/n.md <<'PY' || true
+          import json, sys
+          p = json.load(open(sys.argv[1], encoding='utf-8'))
+          print('## Post it\n'); print('**Title:** ' + p.get('title', '') + '\n')
+          for a in p.get('alt_titles', []): print('- or: ' + a)
+          print('\n**Description:**\n```\n' + p.get('description', '') + '\n```\n'); print('**Tags:**\n```\n' + ', '.join(p.get('tags', [])) + '\n```\n')
+          PY
+          fi
+          if [ -f "$d/REPORT.md" ]; then cat "$d/REPORT.md" >> /tmp/n.md; else echo "No report." >> /tmp/n.md; fi; notes=/tmp/n.md
           cp "$d/final.mp4" "/tmp/$REEL.mp4"; files=("/tmp/$REEL.mp4"); [ -f "$d/stills/contact.jpg" ] && files+=("$d/stills/contact.jpg")
           gh release create "$tag" "${files[@]}" --title "$REEL (run $GITHUB_RUN_NUMBER)" --notes-file "$notes"
           echo "url=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$tag" >> "$GITHUB_OUTPUT"
@@ -291,7 +300,7 @@ jobs:
         run: |
           git add "reels/$REEL"
           bash tools/push.sh "reel $REEL: run $GITHUB_RUN_NUMBER"
-          bash tools/set_status.sh "$REEL" done "$URL" "ready"
+          PUBLISH="reels/$REEL/publish.json" bash tools/set_status.sh "$REEL" done "$URL" "ready"
       - name: Mark failed
         if: failure() || needs.shard.result != 'success'
         run: |

@@ -29,7 +29,13 @@ if stage:
 elif old.get('run_id') == run_id and state in ('working', 'rendering', 'writing'):
     for k in ('plan', 'steps', 'est', 'step', 'step_started', 'run_started', 'run_id'):
         if k in old: out[k] = old[k]
-json.dump(out, open(f"status/{i}.json", "w"), indent=1)
+import os
+pub = os.environ.get('PUBLISH') or ''
+if pub and os.path.exists(pub):
+    try: out['publish'] = json.load(open(pub, encoding='utf-8'))
+    except Exception: pass
+elif state == 'done' and old.get('publish'): out['publish'] = old['publish']
+json.dump(out, open(f"status/{i}.json", "w", encoding='utf-8'), indent=1, ensure_ascii=False)
 EOF
 git add "status/$1.json"
 bash tools/push.sh "status $1: $2${STAGE:+ ($STAGE)}"

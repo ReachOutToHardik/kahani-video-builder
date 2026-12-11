@@ -136,6 +136,12 @@ pre{white-space:pre-wrap;margin:8px 0 0;background:#fbfaf8;border:1px solid var(
 .done .links{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px}
 .done .links button,.done .links a{background:none;border:0;padding:0;color:var(--mute);font-size:12.5px;cursor:pointer;text-decoration:none}
 .done .links button:hover,.done .links a:hover{color:var(--ink)}
+.pub{margin:0 16px 16px;border:1px solid var(--line2);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.pub h4{margin:0;font:600 13px/1.3 Poppins,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.pub .f{display:flex;gap:10px;align-items:flex-start}.pub .f .v{flex:1;min-width:0;white-space:pre-wrap;font:15px/1.45 Hind,Poppins,sans-serif;word-break:break-word}
+.pub .f .v.t{font-weight:600;font-size:17px}.pub .f .v.alt{color:var(--mute);font-size:14px}
+.pub .lab{font-size:12px;color:var(--mute);margin-bottom:2px}.pub .tags{display:flex;flex-wrap:wrap;gap:6px}.pub .tags span{border:1px solid var(--line2);border-radius:99px;padding:2px 9px;font-size:12.5px}
+.pub .cp{flex:none;background:none;border:1px solid var(--line2);border-radius:8px;padding:4px 10px;font-size:12.5px;cursor:pointer;color:var(--ink)}.pub .cp:hover{border-color:var(--ink)}
 .done .ask{padding:8px 0 0}.card>.frames{padding:0 16px 16px;border-top:1px solid var(--line2);padding-top:14px}
 @media(max-width:520px){.done{flex-direction:column}.poster{width:100%;max-width:260px;margin:0 auto}}
 /* zoom, toast, login */
@@ -363,7 +369,18 @@ function doneCard(r) {
         r.frames.length ? el('button', { text: (UI.frames[r.name] ? 'Hide' : 'View') + ' frames (' + r.frames.length + ')', onclick: () => { UI.frames[r.name] = !UI.frames[r.name]; render(); } }) : null,
         s.video ? el('a', { href: s.video, target: '_blank', rel: 'noopener', text: 'GitHub release' }) : null,
         s.run ? el('a', { href: s.run, target: '_blank', rel: 'noopener', text: 'Run log' }) : null)));
-  return el('div', { class: 'card', style: UI.frames[r.name] ? 'grid-column:1/-1' : null }, top, UI.frames[r.name] ? frames : null);
+  return el('div', { class: 'card', style: UI.frames[r.name] ? 'grid-column:1/-1' : null }, top, s.publish ? pubBox(s.publish) : null, UI.frames[r.name] ? frames : null);
+}
+// the YouTube Shorts title, description and tags Claude wrote for the video, each with a copy button
+function pubBox(p) {
+  const copy = (txt, what) => el('button', { class: 'cp', text: 'Copy', onclick: async e => { try { await navigator.clipboard.writeText(txt); } catch { const t = el('textarea'); t.value = txt; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); } e.target.textContent = 'Copied'; toast(what + ' copied'); setTimeout(() => e.target.textContent = 'Copy', 1500); } });
+  const field = (lab, txt, cls, what) => el('div', {}, el('div', { class: 'lab', text: lab }), el('div', { class: 'f' }, el('div', { class: 'v ' + (cls || ''), text: txt }), copy(txt, what)));
+  const tags = (p.tags || []).join(', ');
+  return el('div', { class: 'pub' }, el('h4', { text: 'Post it on YouTube Shorts' }),
+    p.title ? field('Title', p.title, 't', 'Title') : null,
+    ...(p.alt_titles || []).map((a, k) => field('Or ' + (k + 1), a, 'alt', 'Title')),
+    p.description ? field('Description', p.description, '', 'Description') : null,
+    tags ? el('div', {}, el('div', { class: 'lab', text: 'Tags (' + (p.tags || []).length + ')' }), el('div', { class: 'f' }, el('div', { class: 'tags v' }, ...(p.tags || []).map(t => el('span', { text: t }))), copy(tags, 'Tags'))) : null);
 }
 function renderReels() {
   const box = $('#reels'); box.replaceChildren();
