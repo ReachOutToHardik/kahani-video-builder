@@ -1,25 +1,8 @@
 {
  "id": "paanch-sau-ka-note",
- "state": "rendering",
- "video": "",
- "note": "Sound effects and music",
- "run": "https://github.com/ReachOutToHardik/kahani-video-builder/actions/runs/48767314513",
- "updated": 1796986241,
- "plan": "render",
- "steps": [
-  "Setting up the machine",
-  "Sound effects and music",
-  "Rendering the video on 6 machines",
-  "Joining and publishing"
- ],
- "est": [
-  2,
-  8,
-  14,
-  2
- ],
- "step": 2,
- "step_started": 1796986241,
- "run_started": 1796986175,
- "run_id": "48767314513"
+ "state": "done",
+ "video": "https://github.com/ReachOutToHardik/kahani-video-builder/releases/tag/reel-paanch-sau-ka-note-5",
+ "note": "ready",
+ "run": "https://github.com//actions/runs/",
+ "updated": 1796989706
 }
