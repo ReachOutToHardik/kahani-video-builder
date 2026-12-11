@@ -2,9 +2,9 @@
  "id": "paanch-sau-ka-note",
  "state": "working",
  "video": "",
- "note": "Checking the frames and fixing them",
+ "note": "Saving the preview",
  "run": "https://github.com/ReachOutToHardik/kahani-video-builder/actions/runs/48761391742",
- "updated": 1796985033,
+ "updated": 1796985719,
  "plan": "frames",
  "steps": [
   "Setting up the machine",
@@ -20,8 +20,8 @@
   12,
   3
  ],
- "step": 4,
- "step_started": 1796985033,
+ "step": 5,
+ "step_started": 1796985719,
  "run_started": 1796983944,
  "run_id": "48761391742"
 }
