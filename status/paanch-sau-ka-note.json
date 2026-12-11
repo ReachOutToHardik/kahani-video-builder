@@ -2,9 +2,9 @@
  "id": "paanch-sau-ka-note",
  "state": "working",
  "video": "",
- "note": "Setting up the machine",
+ "note": "Reading the voice and the script",
  "run": "https://github.com/ReachOutToHardik/kahani-video-builder/actions/runs/48761391742",
- "updated": 1796983944,
+ "updated": 1796984007,
  "plan": "frames",
  "steps": [
   "Setting up the machine",
@@ -20,8 +20,8 @@
   12,
   3
  ],
- "step": 1,
- "step_started": 1796983944,
+ "step": 2,
+ "step_started": 1796984007,
  "run_started": 1796983944,
  "run_id": "48761391742"
 }
