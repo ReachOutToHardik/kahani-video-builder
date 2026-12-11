@@ -34,6 +34,10 @@ jobs:
     if: ${{ !endsWith(github.actor, '[bot]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 240
+    outputs:
+      reel: ${{ steps.pick.outputs.reel }}
+      mode: ${{ steps.pick.outputs.mode }}
+      skip: ${{ steps.pick.outputs.skip }}
     env:
       REELS_DIR: ${{ github.workspace }}/reels
       BASH_DEFAULT_TIMEOUT_MS: '900000'
@@ -130,12 +134,12 @@ jobs:
           Apply them, re-check the stills for what you touched, and make a fresh preview (CLAUDE.md step 7). Do not render." ;;
             render)
               bash tools/progress.sh "$REEL" render 2
-              TASK="This is a render run. The user approved the preview of the reel '$REEL'. Do CLAUDE.md steps 8-10: the sound, the render (reels/$REEL/final.mp4) and REPORT.md." ;;
+              TASK="This is a render run. The user approved the preview of the reel '$REEL'. Do CLAUDE.md steps 8 and 10: the sound (reels/$REEL/audio/mix.wav) and REPORT.md. Do NOT run reel.sh render: after you finish, the workflow renders the video on six machines in parallel." ;;
           esac
           claude -p "$TASK" --model "$MODEL" --max-turns 250 \
             --allowedTools "Bash,Read,Write,Edit,Glob,Grep,Skill,TodoWrite" \
             --output-format stream-json --verbose > claude-log.jsonl || echo "claude exited with $?"
-          if [ "$MODE" = render ]; then test -f "$d/final.mp4"; else test -f "$d/preview/frames.json"; fi
+          if [ "$MODE" = render ]; then test -f "$d/audio/mix.wav"; else test -f "$d/preview/frames.json"; fi
 
       - name: Save the preview
         if: steps.pick.outputs.skip != '1' && steps.pick.outputs.mode != 'render'
@@ -146,29 +150,13 @@ jobs:
           bash tools/push.sh "reel $REEL: preview (run $GITHUB_RUN_NUMBER)"
           bash tools/set_status.sh "$REEL" preview "" "frames ready: approve them or ask for changes"
 
-      - name: Publish the video
+      - name: Hand the reel to the render machines
         if: steps.pick.outputs.skip != '1' && steps.pick.outputs.mode == 'render'
-        id: pub
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REEL: ${{ steps.pick.outputs.reel }}
-        run: |
-          bash tools/progress.sh "$REEL" render 4
-          d="reels/$REEL"; tag="reel-$REEL-$GITHUB_RUN_NUMBER"
-          notes="$d/REPORT.md"; [ -f "$notes" ] || { echo "No report." > /tmp/n.md; notes=/tmp/n.md; }
-          cp "$d/final.mp4" "/tmp/$REEL.mp4"; files=("/tmp/$REEL.mp4"); [ -f "$d/stills/contact.jpg" ] && files+=("$d/stills/contact.jpg")
-          gh release create "$tag" "${files[@]}" --title "$REEL (run $GITHUB_RUN_NUMBER)" --notes-file "$notes"
-          echo "url=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$tag" >> "$GITHUB_OUTPUT"
-
-      - name: Save the reel's sources
-        if: steps.pick.outputs.skip != '1' && steps.pick.outputs.mode == 'render'
-        env:
-          REEL: ${{ steps.pick.outputs.reel }}
-          URL: ${{ steps.pub.outputs.url }}
-        run: |
-          git add "reels/$REEL"
-          bash tools/push.sh "reel $REEL: run $GITHUB_RUN_NUMBER"
-          bash tools/set_status.sh "$REEL" done "$URL" "ready"
+        uses: actions/upload-artifact@v4
+        with:
+          name: reel-src-${{ steps.pick.outputs.reel }}-${{ github.run_number }}
+          path: reels/${{ steps.pick.outputs.reel }}
+          retention-days: 2
 
       - name: Mark failed
         if: failure() && steps.pick.outputs.reel != ''
@@ -203,3 +191,108 @@ jobs:
             claude-log.jsonl
             reels/${{ steps.pick.outputs.reel }}/stills/*.jpg
           retention-days: 14
+
+  # ---- the render: six machines each render an equal slice of the frames (render.js shard k 6), at the same time ----
+  shard:
+    needs: reel
+    if: needs.reel.outputs.skip != '1' && needs.reel.outputs.mode == 'render'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: true
+      matrix:
+        k: [0, 1, 2, 3, 4, 5]
+    env:
+      REEL: ${{ needs.reel.outputs.reel }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: reel-src-${{ needs.reel.outputs.reel }}-${{ github.run_number }}
+          path: reels/${{ needs.reel.outputs.reel }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install the renderer
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core >/dev/null
+          cd .claude/skills/desi-stick-reels/engine
+          [ -f package.json ] || npm init -y >/dev/null
+          npm install -q playwright@1.49.1 && npx playwright install --with-deps chromium
+      - name: Status
+        if: matrix.k == 0
+        run: bash tools/progress.sh "$REEL" render 3 || true
+      - name: Render slice ${{ matrix.k }} of 6
+        working-directory: reels/${{ needs.reel.outputs.reel }}
+        env:
+          NODE_PATH: ${{ github.workspace }}/.claude/skills/desi-stick-reels/engine/node_modules
+        run: |
+          node "$GITHUB_WORKSPACE/.claude/skills/desi-stick-reels/engine/render.js" shard ${{ matrix.k }} 6 shard_${{ matrix.k }}.mp4 2>&1 | grep -v '^\[page\]' || true
+          test -s shard_${{ matrix.k }}.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ needs.reel.outputs.reel }}-${{ github.run_number }}-${{ matrix.k }}
+          path: reels/${{ needs.reel.outputs.reel }}/shard_${{ matrix.k }}.mp4
+          retention-days: 2
+
+  # ---- join the slices, add the mixed sound, publish the video as a release, save the reel's sources ----
+  finish:
+    needs: [reel, shard]
+    if: always() && needs.reel.outputs.skip != '1' && needs.reel.outputs.mode == 'render' && needs.reel.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      REEL: ${{ needs.reel.outputs.reel }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: reel-src-${{ needs.reel.outputs.reel }}-${{ github.run_number }}
+          path: reels/${{ needs.reel.outputs.reel }}
+      - uses: actions/download-artifact@v4
+        if: needs.shard.result == 'success'
+        with:
+          pattern: shard-${{ needs.reel.outputs.reel }}-${{ github.run_number }}-*
+          path: /tmp/shards
+          merge-multiple: true
+      - name: Join the slices and add the sound
+        if: needs.shard.result == 'success'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          bash tools/progress.sh "$REEL" render 4 || true
+          d="reels/$REEL"; : > /tmp/list.txt
+          for k in 0 1 2 3 4 5; do test -s "/tmp/shards/shard_$k.mp4"; echo "file '/tmp/shards/shard_$k.mp4'" >> /tmp/list.txt; done
+          ffmpeg -v error -y -f concat -safe 0 -i /tmp/list.txt -c copy "$d/out_silent.mp4"
+          ffmpeg -v error -y -i "$d/out_silent.mp4" -i "$d/audio/mix.wav" -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest "$d/final.mp4"
+          dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$d/final.mp4"); fps=$(python3 -c "print(21/max(1,float('$dur')))")
+          mkdir -p "$d/stills"; ffmpeg -v error -y -i "$d/final.mp4" -vf "fps=$fps,scale=216:-1,tile=7x3" -frames:v 1 "$d/stills/contact.jpg"
+          echo "final.mp4: ${dur}s, $(du -h "$d/final.mp4" | cut -f1)"
+      - name: Publish the video
+        if: needs.shard.result == 'success'
+        id: pub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          d="reels/$REEL"; tag="reel-$REEL-$GITHUB_RUN_NUMBER"
+          notes="$d/REPORT.md"; [ -f "$notes" ] || { echo "No report." > /tmp/n.md; notes=/tmp/n.md; }
+          cp "$d/final.mp4" "/tmp/$REEL.mp4"; files=("/tmp/$REEL.mp4"); [ -f "$d/stills/contact.jpg" ] && files+=("$d/stills/contact.jpg")
+          gh release create "$tag" "${files[@]}" --title "$REEL (run $GITHUB_RUN_NUMBER)" --notes-file "$notes"
+          echo "url=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$tag" >> "$GITHUB_OUTPUT"
+      - name: Save the reel's sources
+        if: needs.shard.result == 'success'
+        env:
+          URL: ${{ steps.pub.outputs.url }}
+        run: |
+          git add "reels/$REEL"
+          bash tools/push.sh "reel $REEL: run $GITHUB_RUN_NUMBER"
+          bash tools/set_status.sh "$REEL" done "$URL" "ready"
+      - name: Mark failed
+        if: failure() || needs.shard.result != 'success'
+        run: |
+          git add "reels/$REEL" 2>/dev/null || true
+          bash tools/push.sh "reel $REEL: sound saved, render failed (run $GITHUB_RUN_NUMBER)" || true
+          echo "The render machines failed: open the run log, the shard jobs show which slice broke." > "status/$REEL.log"
+          git add "status/$REEL.log" 2>/dev/null || true
+          bash tools/set_status.sh "$REEL" failed "" "the render failed - details below"

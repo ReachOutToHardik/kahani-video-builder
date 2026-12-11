@@ -1,4 +1,4 @@
-// run from a reel folder: node <engine>/tools/render.js stills 1.5,3.2 | segments 0,4,8 | video out.mp4
+// run from a reel folder: node <engine>/tools/render.js stills 1.5,3.2 | segments 0,4,8 | shard k n out.mp4 | video out.mp4
 // (Playwright comes from kit/node_modules: make.sh sets NODE_PATH, or set it yourself)
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
@@ -37,6 +37,21 @@ const fs = require('fs');
       if (code === 0) fs.renameSync(tmp, fin); else console.log('ffmpeg failed', id);
       console.log('done shot', id, f1 - f0, 'frames');
     }
+  } else if (mode === 'shard') {
+    // node render.js shard k n out.mp4 -> renders frames [k*total/n, (k+1)*total/n) of the whole reel, so n machines can
+    // each render an equal slice in parallel; the slices join with ffmpeg's concat demuxer (-c copy) into one video
+    const k = +process.argv[3], n = +process.argv[4], outF = process.argv[5] || `shard_${k}.mp4`;
+    const f0 = Math.floor(k * total / n), f1 = Math.floor((k + 1) * total / n);
+    const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-maxrate', '12M', '-bufsize', '24M', '-pix_fmt', 'yuv420p', '-r', '30', outF], { stdio: ['pipe', 'inherit', 'inherit'] });
+    const t0 = Date.now();
+    for (let f = f0; f < f1; f++) {
+      const d = await page.evaluate(f => { renderFrame(f); return grab(.95); }, f);
+      if (!ff.stdin.write(Buffer.from(d.split(',')[1], 'base64'))) await new Promise(r => ff.stdin.once('drain', r));
+      if ((f - f0) % 50 === 0) console.log(`shard ${k}/${n}: frame ${f - f0}/${f1 - f0} ${((Date.now() - t0) / 1000).toFixed(0)}s`);
+    }
+    ff.stdin.end(); const code = await new Promise(r => ff.on('close', r));
+    if (code !== 0) { console.log('ffmpeg failed'); process.exitCode = 1; }
+    console.log(`shard ${k}/${n} done: frames ${f0}-${f1 - 1}`);
   } else {
     const outF = process.argv[3] || 'out_silent.mp4';
     const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-maxrate', '12M', '-bufsize', '24M', '-pix_fmt', 'yuv420p', outF], { stdio: ['pipe', 'inherit', 'inherit'] });

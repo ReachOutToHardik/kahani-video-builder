@@ -58,17 +58,21 @@ The steps, in order:
 8. (Render run, after approval.) Sound: write `cues.py` and `music.py` (see "Sound" below and the examples), run
    `bash $R audio <name>`, then `bash .claude/skills/desi-score/scripts/score.sh reels/<name>`. In the reel's `master.sh`,
    set the music weight to 0.6 and the sidechain ratio to 4. Expect about -14 LUFS with peaks near -1.5 dBFS.
-9. Render: `bash $R render <name>`. It takes about 30–40 minutes on a GitHub machine, so give the command a long
-   timeout. Then look at `stills/contact.jpg`.
+9. Render: **on GitHub, don't.** After your run, the workflow renders the video on six machines in parallel
+   (`render.js shard k 6`), joins the slices, adds `audio/mix.wav` and publishes it. One machine would take over an hour
+   and hit your two-hour command limit. Instead, as the final check, take stills at the start and the busiest moment of
+   every shot (`bash $R stills <name> ...`), because nobody sees the frames between your run and the published video.
+   Fix anything broken (a camera inside a tree, someone floating) before you finish. Only when running by hand on a PC
+   with a GPU, use `bash $R render <name>`.
 10. Write `reels/<name>/REPORT.md`: length, loudness, what each shot shows, what you fixed, anything left or unsure.
-    The workflow publishes `final.mp4` and the report.
+    The workflow renders and publishes `final.mp4` with the report as the release notes.
 
 The workflow tells you which run this is:
 - **preview**: steps 1–7 for a new reel.
 - **changes**: `reels/<name>` exists. Apply the user's changes to the shots (or the timing), re-check the stills for
   what you touched, and make a fresh preview (step 7). Don't render.
-- **render**: the user approved the preview. Do steps 8–10 without changing the shots, unless the render shows
-  something broken.
+- **render**: the user approved the preview. Do steps 8 and 10 (and the final stills check in step 9) without
+  changing the shots, unless the stills show something broken. Don't run `reel.sh render`.
 
 ## Writing scripts (a run with requests/<id>/request.json)
 Read `.claude/skills/desi-stick-reels/references/script-writing.md`, the kind's examples (`examples/*/script.json`)
@@ -88,7 +92,7 @@ Make as many as the request asks (default 3), each a different story.
 The page shows the user which step is running and the time left. Report each step as you start it (it takes a second):
 - frames run: `bash tools/progress.sh <name> frames 3` before step 5 (designing), `frames 4` before step 6 (checking
   the stills), `frames 5` before step 7 (the preview). The workflow reports steps 1–2 itself.
-- render run: `bash tools/progress.sh <name> render 3` right before the render (step 9). The workflow reports the rest.
+- render run: the workflow reports every step itself.
 
 ## The look (what the user has asked for)
 - **Full scenes, never empty.** Dress every set densely: props, furniture, crowds of 2D extras (crowdPass), garlands
