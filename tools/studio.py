@@ -216,21 +216,28 @@ def approve(body):
 
 
 def set_mark(body):
+    """status/marks.json: {name: {made, uploaded}}. Body {name, made, uploaded} sets both; {name, field, on} sets one."""
     name = (body.get('name') or '').strip()
-    field = body.get('field')
     if not NAME_RE.match(name):
         raise ValueError('Unknown script.')
-    if field not in ('made', 'uploaded'):
-        raise ValueError('Unknown mark.')
     pull(True)
     p = ROOT / 'status' / 'marks.json'
     marks = read_json(p, {}) or {}
     m = marks.get(name) or {}
-    m[field] = int(time.time()) if body.get('on') else None
+    now = int(time.time())
+    def put(k, on):
+        m[k] = (m.get(k) or now) if on else None
+    if 'made' in body or 'uploaded' in body:
+        if 'made' in body: put('made', bool(body['made']))
+        if 'uploaded' in body: put('uploaded', bool(body['uploaded']))
+    elif body.get('field') in ('made', 'uploaded'):
+        put(body['field'], bool(body.get('on')))
+    else:
+        raise ValueError('Unknown mark.')
     marks[name] = m
     p.parent.mkdir(exist_ok=True)
     p.write_text(json.dumps(marks, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-    commit_push(['status/marks.json'], f"mark {name}: {field} {'on' if body.get('on') else 'off'}")
+    commit_push(['status/marks.json'], f"mark {name}: made {'yes' if m.get('made') else 'no'}, uploaded {'yes' if m.get('uploaded') else 'no'}")
     return {'ok': True, 'marks': marks}
 
 

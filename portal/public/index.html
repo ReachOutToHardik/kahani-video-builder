@@ -77,6 +77,39 @@ label.f{display:block;font-size:12px;color:var(--mute);margin-bottom:4px;font-we
 .drop:hover{border-color:var(--navy2)}.drop.has{border-style:solid;border-color:var(--green);background:var(--greenbg)}
 .drop .ic{width:34px;height:34px;border-radius:8px;background:var(--line2);display:grid;place-items:center;flex:none}
 .drop.has .ic{background:#fff}
+/* script cards: status, title, pitch; a 3-line preview; a footer with tools and the To make / Made / Uploaded switch */
+.script{transition:box-shadow .15s,border-color .15s}.script:hover{box-shadow:0 3px 14px rgba(20,20,40,.06);border-color:#dcd9d2}
+.script .head{padding:14px 14px 12px 18px}
+.script .head .hbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;min-height:28px}
+.sbadge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--c);letter-spacing:.2px;white-space:nowrap}
+.sbadge i{width:7px;height:7px;border-radius:50%;background:var(--c);flex:none}
+.icon{border:0;background:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--soft);cursor:pointer;flex:none}
+.icon:hover{background:var(--line2);color:var(--ink)}.icon svg{width:18px;height:18px;transition:transform .15s}.icon.closed svg{transform:rotate(-90deg)}
+.script h3{margin:0;font:600 20px/1.3 Hind,Poppins,sans-serif}
+.script .pitch{margin:6px 0 0;font-size:12.5px;line-height:1.55;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.script .pitch.open{-webkit-line-clamp:unset;display:block}
+.lines{padding:12px 18px 2px;flex:1;position:relative}
+.lines.clip{flex:none}.lines.clip:after{content:'';position:absolute;left:0;right:0;bottom:0;height:44px;background:linear-gradient(rgba(255,255,255,0),#fff)}
+.ln{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:baseline;padding:2px 0;font:400 15.5px/1.6 Hind,Poppins,sans-serif}
+.ln .tag{font:600 9.5px/1.2 Poppins,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:var(--soft);border:0;padding:0;text-align:right;transform:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.more{border:0;background:none;color:var(--navy);font-size:12.5px;font-weight:500;cursor:pointer;padding:6px 18px 12px 102px;text-align:left;align-self:flex-start}
+.more:hover{text-decoration:underline}
+.script .foot{border-top:1px solid var(--line2);padding:6px 10px 6px 18px;margin-bottom:10px;display:flex;align-items:center;gap:2px;flex-wrap:wrap;margin-top:auto}
+.script .foot .btn.txt{padding:7px 8px;font-size:13px}
+.steps{display:flex;background:var(--line2);border-radius:8px;padding:2px;margin:0 18px 12px}.steps button{flex:1}
+.steps button{border:0;background:none;padding:5px 10px;border-radius:6px;font-size:12px;font-weight:500;color:var(--mute);cursor:pointer;white-space:nowrap}
+.steps button:hover:not(:disabled){color:var(--ink)}.steps button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.steps button.on.up{color:var(--green)}.steps button.on.made{color:var(--blue)}.steps button:disabled{opacity:.4;cursor:default}
+.cta{padding:2px 18px 16px}.cta .btn{width:100%;justify-content:center}
+.script.mini{flex-direction:row;align-items:center;gap:12px;padding:10px 8px 10px 18px;cursor:pointer;align-self:start}
+.script.mini h3{font-size:16.5px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.script.done-up h3{color:var(--mute)}
+.fil{margin:0 0 18px}.fil b{margin-left:6px;font-weight:600;color:var(--soft);font-size:12px}.fil .on b{color:var(--navy)}
+.bhead{gap:10px}.bhead .kind{font-weight:600;font-size:15px}.bhead .idea{color:var(--mute);font-size:12.5px;font-style:italic;max-width:440px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bhead .collapse{margin-left:auto;border:0;background:none;color:var(--mute);font-size:12.5px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:4px;padding:5px 8px;border-radius:7px}
+.bhead .collapse:hover{background:var(--line2);color:var(--ink)}.bhead .collapse svg{width:16px;height:16px;transition:transform .15s}.bhead .collapse.closed svg{transform:rotate(-90deg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font:500 14.5px/1.3 Hind,Poppins,sans-serif;cursor:pointer}
+.chip:hover{border-color:#cfccc4}.chip i{width:7px;height:7px;border-radius:50%;background:var(--c)}
 /* reels */
 .reel{margin-bottom:16px;overflow:hidden}
 .rhead{padding:16px 18px;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
@@ -136,13 +169,6 @@ pre{white-space:pre-wrap;margin:8px 0 0;background:#fbfaf8;border:1px solid var(
 .done .links{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px}
 .done .links button,.done .links a{background:none;border:0;padding:0;color:var(--mute);font-size:12.5px;cursor:pointer;text-decoration:none}
 .done .links button:hover,.done .links a:hover{color:var(--ink)}
-.fbar{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.fbar button{border:1px solid var(--line2);background:none;border-radius:99px;padding:5px 12px;font-size:13px;cursor:pointer;color:var(--mute)}
-.fbar button.on{background:var(--ink);color:var(--bg, #fff);border-color:var(--ink)}.fbar button b{font-weight:600;margin-left:4px}
-.chev{background:none;border:0;cursor:pointer;color:var(--mute);padding:2px 6px;font-size:15px;line-height:1;flex:none}.chev:hover{color:var(--ink)}
-.card.script.min{align-self:start}.card.script.min .lines,.card.script.min .use,.card.script.min .pitch{display:none}.card.script.min .head{padding-bottom:6px}
-.card.script .marks{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.mk-btn{border:1px solid var(--line2);background:none;border-radius:99px;padding:3px 10px;font-size:12.5px;cursor:pointer;color:var(--mute)}
-.mk-btn.on{border-color:var(--green);color:var(--green);font-weight:600}.card.script.uploaded{opacity:.78}
-.bhead .chev{margin-left:auto}
 .pub{margin:0 16px 16px;border:1px solid var(--line2);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
 .pub h4{margin:0;font:600 13px/1.3 Poppins,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
 .pub .f{display:flex;gap:10px;align-items:flex-start}.pub .f .v{flex:1;min-width:0;white-space:pre-wrap;font:15px/1.45 Hind,Poppins,sans-serif;word-break:break-word}
@@ -203,14 +229,12 @@ pre{white-space:pre-wrap;margin:8px 0 0;background:#fbfaf8;border:1px solid var(
 <script>
 const TOKEN = '__TOKEN__';
 let S = { requests: [], reels: [], marks: {} }, kind = 'moral', timer, first = true;
-const UI = { open: {}, edit: {}, ask: {}, files: {}, drafts: {}, busy: {}, frames: {}, min: JSON.parse(localStorage.getItem('kmin') || '{}'), filter: localStorage.getItem('kfilter') || 'all' };
+const UI = { open: {}, edit: {}, ask: {}, files: {}, drafts: {}, busy: {}, frames: {}, min: JSON.parse(localStorage.getItem('kmin') || '{}'), full: {}, pitch: {}, filter: localStorage.getItem('kfilter') || 'all' };
 const saveMin = () => localStorage.setItem('kmin', JSON.stringify(UI.min));
 // made / uploaded marks (saved in the repo, status/marks.json) and what we can tell from production
 const markOf = n => (S.marks || {})[n] || {};
 function scriptState(n) { const m = markOf(n), r = S.reels.find(x => x.name === n), st = r?.status?.state;
   return { uploaded: !!m.uploaded, made: !!m.made || st === 'done', ready: st === 'done', prod: !!r && st !== 'done' }; }
-async function setMark(name, field, on) { S.marks = S.marks || {}; (S.marks[name] ??= {})[field] = on ? Date.now() / 1000 : null; render();
-  try { await api('/api/mark', { name, field, on }); toast(on ? (field === 'uploaded' ? 'Marked uploaded' : 'Marked made') : 'Mark removed'); } catch (e) { toast(e.message || 'Could not save the mark'); load(true); } }
 const $ = s => document.querySelector(s);
 const el = (tag, a = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(a)) { if (v == null) continue; if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else if (k === 'html') e.innerHTML = v; else if (k.startsWith('on')) e[k] = v; else e.setAttribute(k, v); } kids.flat().forEach(c => c != null && c !== false && e.append(c)); return e; };
 const svg = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', '16'); s.setAttribute('height', '16'); s.innerHTML = d; return s; };
@@ -259,23 +283,41 @@ function progress(st, fallbackPlan) {
 }
 
 // ---- scripts ----
-function scriptLines(text) {
-  const box = el('div', { class: 'lines' });
-  text.split('\n').filter(l => l.trim()).forEach(l => {
-    const m = l.match(/^\s*\[([^\]]+)\]\s*(.*)$/);
-    box.append(el('div', { class: 'ln' }, m ? el('span', { class: 'tag', text: m[1] }) : null, el('span', { text: m ? m[2] : l })));
-  });
-  return box;
+const STATUS = { todo: ['To make', 'var(--soft)'], made: ['Made', 'var(--blue)'], prod: ['In production', 'var(--amber)'], ready: ['Video ready', 'var(--green)'], up: ['Uploaded', 'var(--green)'] };
+const statusOf = ss => ss.uploaded ? 'up' : ss.ready ? 'ready' : ss.prod ? 'prod' : ss.made ? 'made' : 'todo';
+const CHEV = '<path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+const badge = st => el('span', { class: 'sbadge', style: `--c:${STATUS[st][1]}` }, el('i'), STATUS[st][0]);
+function scriptLines(text, limit) {
+  const all = text.split('\n').filter(l => l.trim()), shown = limit ? all.slice(0, limit) : all;
+  const box = el('div', { class: 'lines' + (limit && all.length > limit ? ' clip' : '') });
+  shown.forEach(l => { const m = l.match(/^\s*\[([^\]]+)\]\s*(.*)$/); box.append(el('div', { class: 'ln' }, el('span', { class: 'tag', text: m ? m[1] : '' }), el('span', { text: m ? m[2] : l }))); });
+  return [box, all.length];
 }
-function countLabel(n) { return n < 800 ? [`${n} chars · short, aim for 800–900`, 'warn'] : n > 950 ? [`${n} chars · long, aim for 800–900`, 'warn'] : [`${n} chars · about 1 min`, 'ok']; }
-function scriptCard(r, s, i) {
+function countLabel(n) { return n < 800 ? [`${n} chars · short`, 'warn'] : n > 950 ? [`${n} chars · long`, 'warn'] : [`${n} chars · ~1 min`, 'ok']; }
+// one switch for where a script stands: To make → Made → Uploaded (one save, so the two marks never race)
+async function setMarks(name, made, uploaded) { S.marks = S.marks || {}; const m = (S.marks[name] ??= {}); m.made = made ? (m.made || Date.now() / 1000) : null; m.uploaded = uploaded ? (m.uploaded || Date.now() / 1000) : null; render();
+  try { await api('/api/mark', { name, made: !!made, uploaded: !!uploaded }); toast(uploaded ? 'Marked uploaded' : made ? 'Marked made' : 'Back to "to make"'); } catch (e) { toast(e.message || 'Could not save'); load(true); } }
+const setMark = (name, field, on) => { const m = markOf(name); setMarks(name, field === 'made' ? on : !!m.made || (field === 'uploaded' && on), field === 'uploaded' ? on : !!m.uploaded); };
+function stepper(mname, ss) {
+  const lvl = ss.uploaded ? 2 : ss.made ? 1 : 0;
+  return el('div', { class: 'steps' },
+    el('button', { class: lvl === 0 ? 'on' : '', text: 'To make', disabled: ss.ready || ss.prod ? '' : null, title: ss.ready || ss.prod ? 'This one is in Production' : '', onclick: () => setMarks(mname, false, false) }),
+    el('button', { class: lvl === 1 ? 'on made' : '', text: 'Made', onclick: () => setMarks(mname, true, false) }),
+    el('button', { class: lvl === 2 ? 'on up' : '', text: 'Uploaded', onclick: () => setMarks(mname, true, true) }));
+}
+function scriptCard(r, s, i, isOld) {
   const key = r.id + ':' + i; UI.drafts[key] ??= s.script;
+  const mname = s.name || `${r.id}-${i}`, ss = scriptState(mname), st = statusOf(ss);
+  const min = UI.min[key] ?? (isOld || st !== 'todo');
+  const toggle = () => { UI.min[key] = !min; saveMin(); render(); };
+  const minBtn = el('button', { class: 'icon' + (min ? ' closed' : ''), title: min ? 'Open' : 'Minimize', onclick: e => { e.stopPropagation(); toggle(); } }, svg(CHEV));
+  if (min) return el('div', { class: 'card script mini' + (st === 'up' ? ' done-up' : ''), title: 'Open', onclick: toggle }, badge(st), el('h3', { text: s.title || 'Script ' + (i + 1) }), minBtn);
   const [ct, cc] = countLabel(UI.drafts[key].length);
   const count = el('span', { class: 'meta count ' + cc, text: ct });
-  const body = UI.edit[key]
-    ? el('textarea', { class: 'hi', oninput: e => { UI.drafts[key] = e.target.value; const [t, c] = countLabel(e.target.value.length); count.textContent = t; count.className = 'meta count ' + c; } })
-    : scriptLines(UI.drafts[key]);
-  if (UI.edit[key]) body.value = UI.drafts[key];
+  let body, more = null;
+  if (UI.edit[key]) { body = el('textarea', { class: 'hi', oninput: e => { UI.drafts[key] = e.target.value; const [t, c] = countLabel(e.target.value.length); count.textContent = t; count.className = 'meta count ' + c; } }); body.value = UI.drafts[key]; }
+  else { const full = !!UI.full[key], [box, n] = scriptLines(UI.drafts[key], full ? 0 : 3); body = box;
+    if (n > 3) more = el('button', { class: 'more', text: full ? 'Show less' : `Show all ${n} lines`, onclick: () => { UI.full[key] = !full; render(); } }); }
   // the "use it" drawer: record, upload, go
   const nameIn = el('input', { value: UI.drafts[key + ':name'] ?? (s.name || ''), oninput: e => UI.drafts[key + ':name'] = e.target.value });
   const notes = el('textarea', { rows: 2, placeholder: 'Anything for the video: places, characters, what to show (optional)', oninput: e => UI.drafts[key + ':notes'] = e.target.value }); notes.value = UI.drafts[key + ':notes'] || '';
@@ -294,48 +336,45 @@ function scriptCard(r, s, i) {
     el('div', { class: 'howto' }, el('div', {}, el('i', { text: '1' }), 'Copy the text and record it on the ElevenLabs website.'), el('div', {}, el('i', { text: '2' }), 'Download the mp3 and add it here.')),
     el('div', { class: 'row', style: 'margin-bottom:10px;align-items:flex-start' }, el('div', { class: 'grow' }, el('label', { class: 'f', text: 'Reel name (lowercase, dashes)' }), nameIn)),
     el('div', { style: 'margin-bottom:10px' }, drop), el('div', { style: 'margin-bottom:12px' }, notes), go);
-  const mname = s.name || `${r.id}-${i}`, ss = scriptState(mname), min = UI.min[key] ?? ss.uploaded;
-  const pill = ss.uploaded ? el('span', { class: 'pill green', text: 'Uploaded' }) : ss.ready ? el('span', { class: 'pill green', text: 'Video ready' }) : ss.prod ? el('span', { class: 'pill amber', text: 'In production' }) : ss.made ? el('span', { class: 'pill blue', text: 'Made' }) : null;
-  const marks = el('div', { class: 'marks' },
-    el('button', { class: 'mk-btn' + (ss.made ? ' on' : ''), text: ss.made ? '✓ Made' : 'Mark made', title: ss.ready ? 'The video is ready in Production' : '', onclick: () => setMark(mname, 'made', !markOf(mname).made) }),
-    el('button', { class: 'mk-btn' + (ss.uploaded ? ' on' : ''), text: ss.uploaded ? '✓ Uploaded' : 'Mark uploaded', onclick: () => { setMark(mname, 'uploaded', !ss.uploaded); if (!ss.uploaded) { UI.min[key] = true; saveMin(); } } }));
-  const head = el('div', { class: 'head' }, el('div', { class: 'row', style: 'align-items:flex-start;gap:8px' }, el('h3', { class: 'grow', text: s.title || 'Script ' + (i + 1) }), pill,
-      el('button', { class: 'chev', title: min ? 'Show the script' : 'Minimize', text: min ? '▸' : '▾', onclick: () => { UI.min[key] = !min; saveMin(); render(); } })),
-    el('div', { class: 'pitch', text: s.pitch || '' }), marks);
-  if (min) return el('div', { class: 'card script min' + (ss.uploaded ? ' uploaded' : '') }, head);
-  return el('div', { class: 'card script' + (ss.uploaded ? ' uploaded' : '') },
-    head,
-    body,
+  const inProd = ss.prod || ss.ready;
+  const cta = el('div', { class: 'cta' }, inProd
+    ? el('button', { class: 'btn sec', text: 'Open in Production', onclick: () => switchTab('reels') })
+    : el('button', { class: 'btn ' + (UI.open[key] ? 'sec' : st === 'todo' ? 'pri' : 'sec'), text: UI.open[key] ? 'Close' : st === 'todo' ? 'Use this script' : 'Use it again', onclick: () => { UI.open[key] = !UI.open[key]; render(); } }));
+  return el('div', { class: 'card script' + (st === 'up' ? ' done-up' : '') },
+    el('div', { class: 'head' }, el('div', { class: 'hbar' }, badge(st), minBtn), el('h3', { text: s.title || 'Script ' + (i + 1) }),
+      s.pitch ? el('p', { class: 'pitch' + (UI.pitch[key] ? ' open' : ''), title: 'Show all', text: s.pitch, onclick: () => { UI.pitch[key] = !UI.pitch[key]; render(); } }) : null),
+    body, more,
     el('div', { class: 'foot' }, count,
-      el('button', { class: 'btn txt', onclick: async e => { await navigator.clipboard.writeText(UI.drafts[key]); toast('Copied. Paste it into ElevenLabs.'); } }, svg(ICON.copy), 'Copy'),
-      el('button', { class: 'btn txt', text: UI.edit[key] ? 'Done' : 'Edit', onclick: () => { UI.edit[key] = !UI.edit[key]; render(); } }),
-      el('button', { class: 'btn pri', text: UI.open[key] ? 'Close' : 'Use this script', onclick: () => { UI.open[key] = !UI.open[key]; render(); } })),
-    use);
+      el('button', { class: 'btn txt', title: 'Copy the script for ElevenLabs', onclick: async () => { await navigator.clipboard.writeText(UI.drafts[key]); toast('Copied. Paste it into ElevenLabs.'); } }, svg(ICON.copy), 'Copy'),
+      el('button', { class: 'btn txt', text: UI.edit[key] ? 'Done' : 'Edit', onclick: () => { UI.edit[key] = !UI.edit[key]; render(); } })),
+    stepper(mname, ss), cta, use);
 }
 function renderRequests() {
   const box = $('#requests'); box.replaceChildren();
   if (!S.requests.length) return box.append(el('div', { class: 'card empty', text: 'No scripts yet. Write a batch above.' }));
-  const all = S.requests.flatMap(r => r.scripts.map((s, i) => scriptState(s.name || `${r.id}-${i}`)));
-  const FIL = [['all', 'All', all.length], ['todo', 'To make', all.filter(x => !x.made && !x.prod && !x.uploaded).length], ['made', 'Made', all.filter(x => (x.made || x.prod) && !x.uploaded).length], ['up', 'Uploaded', all.filter(x => x.uploaded).length]];
-  const keep = x => UI.filter === 'all' || (UI.filter === 'todo' ? !x.made && !x.prod && !x.uploaded : UI.filter === 'made' ? (x.made || x.prod) && !x.uploaded : x.uploaded);
-  box.append(el('div', { class: 'fbar' }, ...FIL.map(([k, lab, n]) => el('button', { class: UI.filter === k ? 'on' : '', onclick: () => { UI.filter = k; localStorage.setItem('kfilter', k); render(); } }, lab, el('b', { text: n })))));
+  const all = S.requests.flatMap(r => r.scripts.map((s, i) => statusOf(scriptState(s.name || `${r.id}-${i}`))));
+  const FIL = [['all', 'All', all.length], ['todo', 'To make', all.filter(x => x === 'todo').length], ['made', 'Made', all.filter(x => ['made', 'prod', 'ready'].includes(x)).length], ['up', 'Uploaded', all.filter(x => x === 'up').length]];
+  const keep = x => UI.filter === 'all' || (UI.filter === 'todo' ? x === 'todo' : UI.filter === 'made' ? ['made', 'prod', 'ready'].includes(x) : x === 'up');
+  box.append(el('div', { class: 'seg fil' }, ...FIL.map(([k, lab, n]) => el('button', { class: UI.filter === k ? 'on' : '', onclick: () => { UI.filter = k; localStorage.setItem('kfilter', k); render(); } }, lab, el('b', { text: n })))));
+  const newest = S.requests.find(r => r.scripts.length)?.id;
   for (const r of S.requests) {
-    const vis = r.scripts.map((s, i) => [s, i]).filter(([s, i]) => keep(scriptState(s.name || `${r.id}-${i}`)));
+    const st = r.status || {}, ready = r.scripts.length > 0, isOld = r.id !== newest;
+    const vis = r.scripts.map((s, i) => [s, i]).filter(([s, i]) => keep(statusOf(scriptState(s.name || `${r.id}-${i}`))));
     if (UI.filter !== 'all' && !vis.length) continue;
     const bkey = 'b:' + r.id, bmin = !!UI.min[bkey];
-    const st = r.status || {}, ready = r.scripts.length > 0;
-    const head = el('div', { class: 'bhead' }, el('b', { text: KIND[r.kind] || r.kind }),
-      ready ? el('span', { class: 'pill green', text: r.scripts.length + ' scripts' }) : st.state === 'failed' ? el('span', { class: 'pill red', text: 'failed' }) : el('span', { class: 'pill amber', text: 'writing' }),
-      el('span', { class: 'meta', text: (r.idea ? '“' + r.idea.slice(0, 80) + (r.idea.length > 80 ? '…' : '') + '” · ' : '') + ago(r.created) }),
-      ready ? el('button', { class: 'chev', title: bmin ? 'Show this batch' : 'Minimize this batch', text: bmin ? '▸ show' : '▾', onclick: () => { UI.min[bkey] = !bmin; saveMin(); render(); } }) : null);
+    const head = el('div', { class: 'bhead' }, el('span', { class: 'kind', text: KIND[r.kind] || r.kind }),
+      ready ? el('span', { class: 'meta', text: `${r.scripts.length} scripts · ${ago(r.created)}` }) : st.state === 'failed' ? el('span', { class: 'pill red', text: 'failed' }) : el('span', { class: 'pill amber', text: 'writing' }),
+      r.idea ? el('span', { class: 'idea', title: r.idea, text: '“' + r.idea + '”' }) : null,
+      ready ? el('button', { class: 'collapse' + (bmin ? ' closed' : ''), onclick: () => { UI.min[bkey] = !bmin; saveMin(); render(); } }, bmin ? 'Show' : 'Collapse', svg(CHEV)) : null);
     const wrap = el('div', { class: 'batch' }, head);
-    if (ready && !bmin) { const g = el('div', { class: 'grid' }); vis.forEach(([s, i]) => g.append(scriptCard(r, s, i))); wrap.append(g); }
+    if (ready && bmin) wrap.append(el('div', { class: 'chips' }, ...vis.map(([s, i]) => { const x = statusOf(scriptState(s.name || `${r.id}-${i}`));
+      return el('span', { class: 'chip', style: `--c:${STATUS[x][1]}`, title: STATUS[x][0], onclick: () => { UI.min[bkey] = false; UI.min[r.id + ':' + i] = false; saveMin(); render(); } }, el('i'), s.title || 'Script ' + (i + 1)); })));
+    else if (ready) { const g = el('div', { class: 'grid' }); vis.forEach(([s, i]) => g.append(scriptCard(r, s, i, isOld))); wrap.append(g); }
     else if (st.state === 'failed') wrap.append(el('div', { class: 'card' }, el('div', { class: 'errbox', style: 'margin:14px' }, 'Writing failed.', st.log ? el('pre', { text: st.log }) : null)));
     else wrap.append(el('div', { class: 'card', style: 'padding-top:14px' }, progress(st, 'Claude writes the scripts on GitHub, about 2–3 min.')));
     box.append(wrap);
   }
 }
-
 // ---- reels ----
 function stage(r) {   // 0 voice · 1 frames · 2 approval · 3 video · 4 all done
   const s = r.status || {}, st = s.state;
@@ -395,7 +434,7 @@ function doneCard(r) {
       el('div', { class: 'btns' },
         el('a', { class: 'btn go', href: vidURL(r, true), download: r.name + '.mp4' }, svg('<path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'), 'Download MP4'),
         el('button', { class: 'btn sec', text: UI.ask[r.name] ? 'Cancel' : 'Request changes', onclick: () => { UI.ask[r.name] = !UI.ask[r.name]; render(); } }),
-        el('button', { class: 'mk-btn' + (markOf(r.name).uploaded ? ' on' : ''), text: markOf(r.name).uploaded ? '✓ Uploaded' : 'Mark uploaded', onclick: () => setMark(r.name, 'uploaded', !markOf(r.name).uploaded) })),
+        el('button', { class: 'btn ' + (markOf(r.name).uploaded ? 'txt' : 'sec'), text: markOf(r.name).uploaded ? '✓ Uploaded' : 'Mark uploaded', onclick: () => setMark(r.name, 'uploaded', !markOf(r.name).uploaded) })),
       UI.ask[r.name] ? el('div', { class: 'ask open' }, ta, el('div', { class: 'row', style: 'margin-top:8px' }, send)) : null,
       el('div', { class: 'links' },
         r.frames.length ? el('button', { text: (UI.frames[r.name] ? 'Hide' : 'View') + ' frames (' + r.frames.length + ')', onclick: () => { UI.frames[r.name] = !UI.frames[r.name]; render(); } }) : null,
