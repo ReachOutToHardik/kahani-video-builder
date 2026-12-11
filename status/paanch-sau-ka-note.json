@@ -1,27 +1,8 @@
 {
  "id": "paanch-sau-ka-note",
- "state": "working",
+ "state": "preview",
  "video": "",
- "note": "Saving the preview",
+ "note": "frames ready: approve them or ask for changes",
  "run": "https://github.com/ReachOutToHardik/kahani-video-builder/actions/runs/48761391742",
- "updated": 1796985719,
- "plan": "frames",
- "steps": [
-  "Setting up the machine",
-  "Reading the voice and the script",
-  "Designing places and people",
-  "Checking the frames and fixing them",
-  "Saving the preview"
- ],
- "est": [
-  2,
-  4,
-  15,
-  12,
-  3
- ],
- "step": 5,
- "step_started": 1796985719,
- "run_started": 1796983944,
- "run_id": "48761391742"
+ "updated": 1796986109
 }
