@@ -1,4 +1,4 @@
-// run from a reel folder: node <engine>/tools/render.js stills 1.5,3.2 | segments 0,4,8 | shard k n out.mp4 | video out.mp4
+// run from a reel folder: node <engine>/tools/render.js stills 1.5,3.2 | segments 0,4,8 | shard k n out.mp4 | chunks k n [size] | video out.mp4
 // (Playwright comes from kit/node_modules: make.sh sets NODE_PATH, or set it yourself)
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
@@ -36,6 +36,22 @@ const fs = require('fs');
       ff.stdin.end(); const code = await new Promise(r => ff.on('close', r));
       if (code === 0) fs.renameSync(tmp, fin); else console.log('ffmpeg failed', id);
       console.log('done shot', id, f1 - f0, 'frames');
+    }
+  } else if (mode === 'chunks') {
+    // node render.js chunks k n [size] -> the reel cut into chunks of `size` frames, dealt round n machines like cards: this one renders
+    // chunks k, k+n, k+2n... to chunks/c_0000.mp4 etc. Heavy and light shots spread evenly, so all machines finish together.
+    // Join every machine's chunks in name order with ffmpeg's concat demuxer (-c copy).
+    const k = +process.argv[3], n = +process.argv[4], size = +(process.argv[5] || 24); fs.mkdirSync('chunks', { recursive: true });
+    const t0 = Date.now(); let done = 0;
+    for (let c = k; c * size < total; c += n) {
+      const f0 = c * size, f1 = Math.min(total, f0 + size), out = `chunks/c_${String(c).padStart(4, '0')}.mp4`;
+      const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-maxrate', '12M', '-bufsize', '24M', '-pix_fmt', 'yuv420p', '-r', '30', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+      for (let f = f0; f < f1; f++) {
+        const d = await page.evaluate(f => { renderFrame(f); return grab(.95); }, f);
+        if (!ff.stdin.write(Buffer.from(d.split(',')[1], 'base64'))) await new Promise(r => ff.stdin.once('drain', r));
+      }
+      ff.stdin.end(); const code = await new Promise(r => ff.on('close', r)); if (code !== 0) { console.log('ffmpeg failed', out); process.exitCode = 1; }
+      done += f1 - f0; console.log(`chunk ${c}: frames ${f0}-${f1 - 1} (${done} frames, ${((Date.now() - t0) / 1000).toFixed(0)}s)`);
     }
   } else if (mode === 'shard') {
     // node render.js shard k n out.mp4 -> renders frames [k*total/n, (k+1)*total/n) of the whole reel, so n machines can

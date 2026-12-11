@@ -15,7 +15,7 @@ PLANS = {
   'scripts': [['Writing the scripts', 2]],
   'frames':  [['Setting up the machine', 2], ['Reading the voice and the script', 4], ['Designing places and people', 15],
               ['Checking the frames and fixing them', 12], ['Saving the preview', 3]],
-  'render':  [['Setting up the machine', 2], ['Sound effects and music', 8], ['Rendering the video on 12 machines', 8], ['Joining and publishing', 2]],
+  'render':  [['Setting up the machine', 2], ['Sound effects and music', 8], ['Rendering the video on 18 machines', 9], ['Joining and publishing', 2]],
 }
 now = int(time.time())
 try: old = json.load(open(f"status/{i}.json"))

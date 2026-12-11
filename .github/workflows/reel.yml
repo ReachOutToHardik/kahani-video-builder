@@ -134,7 +134,7 @@ jobs:
           Apply them, re-check the stills for what you touched, and make a fresh preview (CLAUDE.md step 7). Do not render." ;;
             render)
               bash tools/progress.sh "$REEL" render 2
-              TASK="This is a render run. The user approved the preview of the reel '$REEL'. Do CLAUDE.md steps 8 and 10: the sound (reels/$REEL/audio/mix.wav) and REPORT.md. Do NOT run reel.sh render: after you finish, the workflow renders the video on twelve machines in parallel." ;;
+              TASK="This is a render run. The user approved the preview of the reel '$REEL'. Do CLAUDE.md steps 8 and 10: the sound (reels/$REEL/audio/mix.wav) and REPORT.md. Do NOT run reel.sh render: after you finish, the workflow renders the video on eighteen machines in parallel." ;;
           esac
           claude -p "$TASK" --model "$MODEL" --max-turns 250 \
             --allowedTools "Bash,Read,Write,Edit,Glob,Grep,Skill,TodoWrite" \
@@ -192,7 +192,7 @@ jobs:
             reels/${{ steps.pick.outputs.reel }}/stills/*.jpg
           retention-days: 14
 
-  # ---- the render: twelve machines each render an equal slice of the frames (render.js shard k 12), at the same time ----
+  # ---- the render: the reel cut into 0.8 s chunks, dealt round 18 machines like cards (render.js chunks k 18), so heavy shots spread evenly ----
   shard:
     needs: reel
     if: needs.reel.outputs.skip != '1' && needs.reel.outputs.mode == 'render'
@@ -201,11 +201,13 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        k: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+        k: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
     env:
       REEL: ${{ needs.reel.outputs.reel }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/download-artifact@v4
         with:
           name: reel-src-${{ needs.reel.outputs.reel }}-${{ github.run_number }}
@@ -222,17 +224,17 @@ jobs:
       - name: Status
         if: matrix.k == 0
         run: bash tools/progress.sh "$REEL" render 3 || true
-      - name: Render slice ${{ matrix.k }} of 12
+      - name: Render chunks for machine ${{ matrix.k }} of 18
         working-directory: reels/${{ needs.reel.outputs.reel }}
         env:
           NODE_PATH: ${{ github.workspace }}/.claude/skills/desi-stick-reels/engine/node_modules
         run: |
-          node "$GITHUB_WORKSPACE/.claude/skills/desi-stick-reels/engine/render.js" shard ${{ matrix.k }} 12 shard_${{ matrix.k }}.mp4 2>&1 | grep -v '^\[page\]' || true
-          test -s shard_${{ matrix.k }}.mp4
+          node "$GITHUB_WORKSPACE/.claude/skills/desi-stick-reels/engine/render.js" chunks ${{ matrix.k }} 18 24 2>&1 | grep -v '^\[page\]' || true
+          ls chunks/*.mp4 >/dev/null
       - uses: actions/upload-artifact@v4
         with:
           name: shard-${{ needs.reel.outputs.reel }}-${{ github.run_number }}-${{ matrix.k }}
-          path: reels/${{ needs.reel.outputs.reel }}/shard_${{ matrix.k }}.mp4
+          path: reels/${{ needs.reel.outputs.reel }}/chunks/*.mp4
           retention-days: 2
 
   # ---- join the slices, add the mixed sound, publish the video as a release, save the reel's sources ----
@@ -246,6 +248,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
       - uses: actions/download-artifact@v4
         with:
@@ -263,7 +266,8 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
           bash tools/progress.sh "$REEL" render 4 || true
           d="reels/$REEL"; : > /tmp/list.txt
-          for k in $(seq 0 11); do test -s "/tmp/shards/shard_$k.mp4"; echo "file '/tmp/shards/shard_$k.mp4'" >> /tmp/list.txt; done
+          echo "$(ls /tmp/shards/c_*.mp4 | wc -l) chunks"
+          for f in $(ls /tmp/shards/c_*.mp4 | sort); do echo "file '$f'" >> /tmp/list.txt; done
           ffmpeg -v error -y -f concat -safe 0 -i /tmp/list.txt -c copy "$d/out_silent.mp4"
           ffmpeg -v error -y -i "$d/out_silent.mp4" -i "$d/audio/mix.wav" -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest "$d/final.mp4"
           dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$d/final.mp4"); fps=$(python3 -c "print(21/max(1,float('$dur')))")
