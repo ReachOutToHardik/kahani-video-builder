@@ -5,7 +5,7 @@ module.exports = handler(async () => {
   const snap = await snapshot();
   const paths = [...snap.files.keys()];
   const status = {};
-  await Promise.all(paths.filter(p => /^status\/[^/]+\.json$/.test(p)).map(async p => {
+  await Promise.all(paths.filter(p => /^status\/[^/]+\.json$/.test(p) && p !== 'status/marks.json').map(async p => {
     const id = p.slice(7, -5); const s = await readJSON(snap, p);
     if (s) { if (s.state === 'failed' && snap.files.has(`status/${id}.log`)) s.log = (await readText(snap, `status/${id}.log`)).slice(-2500); status[id] = s; }
   }));
@@ -32,5 +32,6 @@ module.exports = handler(async () => {
     };
   }));
   reels.sort((a, b) => (b.status.updated || 0) - (a.status.updated || 0));
-  return { requests, reels: reels.slice(0, 25), repo: `https://github.com/${REPO}`, pull_error: '' };
+  const marks = (await readJSON(snap, 'status/marks.json')) || {};
+  return { requests, reels: reels.slice(0, 25), marks, repo: `https://github.com/${REPO}`, pull_error: '' };
 });

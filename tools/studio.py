@@ -127,7 +127,7 @@ def read_json(p, default=None):
 
 def state(force=False):
     err = pull(force)
-    st = {p.stem: read_json(p, {}) for p in (ROOT / 'status').glob('*.json')}
+    st = {p.stem: read_json(p, {}) for p in (ROOT / 'status').glob('*.json') if p.stem != 'marks'}
     for k, v in st.items():
         lg = ROOT / 'status' / f'{k}.log'
         if v.get('state') == 'failed' and lg.exists():
@@ -152,7 +152,7 @@ def state(force=False):
         reels.append({'name': d.name, 'title': title.group(1).strip() if title else d.name, 'has_take': has_take, 'kind': kind.group(1) if kind else '',
                       'made': (ROOT / 'reels' / d.name).exists(), 'status': st.get(d.name, {}),
                       'frames': frames, 'shots': shots, 'ver': ver})
-    return {'requests': reqs, 'reels': reels, 'repo': remote_url(), 'pull_error': err}
+    return {'requests': reqs, 'reels': reels, 'marks': read_json(ROOT / 'status' / 'marks.json', {}) or {}, 'repo': remote_url(), 'pull_error': err}
 
 
 def generate(body):
@@ -215,6 +215,25 @@ def approve(body):
     return {'ok': True}
 
 
+def set_mark(body):
+    name = (body.get('name') or '').strip()
+    field = body.get('field')
+    if not NAME_RE.match(name):
+        raise ValueError('Unknown script.')
+    if field not in ('made', 'uploaded'):
+        raise ValueError('Unknown mark.')
+    pull(True)
+    p = ROOT / 'status' / 'marks.json'
+    marks = read_json(p, {}) or {}
+    m = marks.get(name) or {}
+    m[field] = int(time.time()) if body.get('on') else None
+    marks[name] = m
+    p.parent.mkdir(exist_ok=True)
+    p.write_text(json.dumps(marks, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    commit_push(['status/marks.json'], f"mark {name}: {field} {'on' if body.get('on') else 'off'}")
+    return {'ok': True, 'marks': marks}
+
+
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
@@ -269,7 +288,7 @@ class H(BaseHTTPRequestHandler):
             if n > 60_000_000:
                 raise ValueError('File too big.')
             body = json.loads(self.rfile.read(n) or b'{}')
-            fn = {'/api/generate': generate, '/api/start': start, '/api/changes': changes, '/api/approve': approve}.get(self.path)
+            fn = {'/api/generate': generate, '/api/start': start, '/api/changes': changes, '/api/approve': approve, '/api/mark': set_mark}.get(self.path)
             if not fn:
                 return self.send(404, {'error': 'not found'})
             res = fn(body)

@@ -136,6 +136,13 @@ pre{white-space:pre-wrap;margin:8px 0 0;background:#fbfaf8;border:1px solid var(
 .done .links{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px}
 .done .links button,.done .links a{background:none;border:0;padding:0;color:var(--mute);font-size:12.5px;cursor:pointer;text-decoration:none}
 .done .links button:hover,.done .links a:hover{color:var(--ink)}
+.fbar{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.fbar button{border:1px solid var(--line2);background:none;border-radius:99px;padding:5px 12px;font-size:13px;cursor:pointer;color:var(--mute)}
+.fbar button.on{background:var(--ink);color:var(--bg, #fff);border-color:var(--ink)}.fbar button b{font-weight:600;margin-left:4px}
+.chev{background:none;border:0;cursor:pointer;color:var(--mute);padding:2px 6px;font-size:15px;line-height:1;flex:none}.chev:hover{color:var(--ink)}
+.card.script.min{align-self:start}.card.script.min .lines,.card.script.min .use,.card.script.min .pitch{display:none}.card.script.min .head{padding-bottom:6px}
+.card.script .marks{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.mk-btn{border:1px solid var(--line2);background:none;border-radius:99px;padding:3px 10px;font-size:12.5px;cursor:pointer;color:var(--mute)}
+.mk-btn.on{border-color:var(--green);color:var(--green);font-weight:600}.card.script.uploaded{opacity:.78}
+.bhead .chev{margin-left:auto}
 .pub{margin:0 16px 16px;border:1px solid var(--line2);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
 .pub h4{margin:0;font:600 13px/1.3 Poppins,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
 .pub .f{display:flex;gap:10px;align-items:flex-start}.pub .f .v{flex:1;min-width:0;white-space:pre-wrap;font:15px/1.45 Hind,Poppins,sans-serif;word-break:break-word}
@@ -195,8 +202,15 @@ pre{white-space:pre-wrap;margin:8px 0 0;background:#fbfaf8;border:1px solid var(
 
 <script>
 const TOKEN = '__TOKEN__';
-let S = { requests: [], reels: [] }, kind = 'moral', timer, first = true;
-const UI = { open: {}, edit: {}, ask: {}, files: {}, drafts: {}, busy: {}, frames: {} };
+let S = { requests: [], reels: [], marks: {} }, kind = 'moral', timer, first = true;
+const UI = { open: {}, edit: {}, ask: {}, files: {}, drafts: {}, busy: {}, frames: {}, min: JSON.parse(localStorage.getItem('kmin') || '{}'), filter: localStorage.getItem('kfilter') || 'all' };
+const saveMin = () => localStorage.setItem('kmin', JSON.stringify(UI.min));
+// made / uploaded marks (saved in the repo, status/marks.json) and what we can tell from production
+const markOf = n => (S.marks || {})[n] || {};
+function scriptState(n) { const m = markOf(n), r = S.reels.find(x => x.name === n), st = r?.status?.state;
+  return { uploaded: !!m.uploaded, made: !!m.made || st === 'done', ready: st === 'done', prod: !!r && st !== 'done' }; }
+async function setMark(name, field, on) { S.marks = S.marks || {}; (S.marks[name] ??= {})[field] = on ? Date.now() / 1000 : null; render();
+  try { await api('/api/mark', { name, field, on }); toast(on ? (field === 'uploaded' ? 'Marked uploaded' : 'Marked made') : 'Mark removed'); } catch (e) { toast(e.message || 'Could not save the mark'); load(true); } }
 const $ = s => document.querySelector(s);
 const el = (tag, a = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(a)) { if (v == null) continue; if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else if (k === 'html') e.innerHTML = v; else if (k.startsWith('on')) e[k] = v; else e.setAttribute(k, v); } kids.flat().forEach(c => c != null && c !== false && e.append(c)); return e; };
 const svg = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', '16'); s.setAttribute('height', '16'); s.innerHTML = d; return s; };
@@ -280,8 +294,17 @@ function scriptCard(r, s, i) {
     el('div', { class: 'howto' }, el('div', {}, el('i', { text: '1' }), 'Copy the text and record it on the ElevenLabs website.'), el('div', {}, el('i', { text: '2' }), 'Download the mp3 and add it here.')),
     el('div', { class: 'row', style: 'margin-bottom:10px;align-items:flex-start' }, el('div', { class: 'grow' }, el('label', { class: 'f', text: 'Reel name (lowercase, dashes)' }), nameIn)),
     el('div', { style: 'margin-bottom:10px' }, drop), el('div', { style: 'margin-bottom:12px' }, notes), go);
-  return el('div', { class: 'card script' },
-    el('div', { class: 'head' }, el('h3', { text: s.title || 'Script ' + (i + 1) }), el('div', { class: 'pitch', text: s.pitch || '' })),
+  const mname = s.name || `${r.id}-${i}`, ss = scriptState(mname), min = UI.min[key] ?? ss.uploaded;
+  const pill = ss.uploaded ? el('span', { class: 'pill green', text: 'Uploaded' }) : ss.ready ? el('span', { class: 'pill green', text: 'Video ready' }) : ss.prod ? el('span', { class: 'pill amber', text: 'In production' }) : ss.made ? el('span', { class: 'pill blue', text: 'Made' }) : null;
+  const marks = el('div', { class: 'marks' },
+    el('button', { class: 'mk-btn' + (ss.made ? ' on' : ''), text: ss.made ? '✓ Made' : 'Mark made', title: ss.ready ? 'The video is ready in Production' : '', onclick: () => setMark(mname, 'made', !markOf(mname).made) }),
+    el('button', { class: 'mk-btn' + (ss.uploaded ? ' on' : ''), text: ss.uploaded ? '✓ Uploaded' : 'Mark uploaded', onclick: () => { setMark(mname, 'uploaded', !ss.uploaded); if (!ss.uploaded) { UI.min[key] = true; saveMin(); } } }));
+  const head = el('div', { class: 'head' }, el('div', { class: 'row', style: 'align-items:flex-start;gap:8px' }, el('h3', { class: 'grow', text: s.title || 'Script ' + (i + 1) }), pill,
+      el('button', { class: 'chev', title: min ? 'Show the script' : 'Minimize', text: min ? '▸' : '▾', onclick: () => { UI.min[key] = !min; saveMin(); render(); } })),
+    el('div', { class: 'pitch', text: s.pitch || '' }), marks);
+  if (min) return el('div', { class: 'card script min' + (ss.uploaded ? ' uploaded' : '') }, head);
+  return el('div', { class: 'card script' + (ss.uploaded ? ' uploaded' : '') },
+    head,
     body,
     el('div', { class: 'foot' }, count,
       el('button', { class: 'btn txt', onclick: async e => { await navigator.clipboard.writeText(UI.drafts[key]); toast('Copied. Paste it into ElevenLabs.'); } }, svg(ICON.copy), 'Copy'),
@@ -292,13 +315,21 @@ function scriptCard(r, s, i) {
 function renderRequests() {
   const box = $('#requests'); box.replaceChildren();
   if (!S.requests.length) return box.append(el('div', { class: 'card empty', text: 'No scripts yet. Write a batch above.' }));
+  const all = S.requests.flatMap(r => r.scripts.map((s, i) => scriptState(s.name || `${r.id}-${i}`)));
+  const FIL = [['all', 'All', all.length], ['todo', 'To make', all.filter(x => !x.made && !x.prod && !x.uploaded).length], ['made', 'Made', all.filter(x => (x.made || x.prod) && !x.uploaded).length], ['up', 'Uploaded', all.filter(x => x.uploaded).length]];
+  const keep = x => UI.filter === 'all' || (UI.filter === 'todo' ? !x.made && !x.prod && !x.uploaded : UI.filter === 'made' ? (x.made || x.prod) && !x.uploaded : x.uploaded);
+  box.append(el('div', { class: 'fbar' }, ...FIL.map(([k, lab, n]) => el('button', { class: UI.filter === k ? 'on' : '', onclick: () => { UI.filter = k; localStorage.setItem('kfilter', k); render(); } }, lab, el('b', { text: n })))));
   for (const r of S.requests) {
+    const vis = r.scripts.map((s, i) => [s, i]).filter(([s, i]) => keep(scriptState(s.name || `${r.id}-${i}`)));
+    if (UI.filter !== 'all' && !vis.length) continue;
+    const bkey = 'b:' + r.id, bmin = !!UI.min[bkey];
     const st = r.status || {}, ready = r.scripts.length > 0;
     const head = el('div', { class: 'bhead' }, el('b', { text: KIND[r.kind] || r.kind }),
       ready ? el('span', { class: 'pill green', text: r.scripts.length + ' scripts' }) : st.state === 'failed' ? el('span', { class: 'pill red', text: 'failed' }) : el('span', { class: 'pill amber', text: 'writing' }),
-      el('span', { class: 'meta', text: (r.idea ? '“' + r.idea.slice(0, 80) + (r.idea.length > 80 ? '…' : '') + '” · ' : '') + ago(r.created) }));
+      el('span', { class: 'meta', text: (r.idea ? '“' + r.idea.slice(0, 80) + (r.idea.length > 80 ? '…' : '') + '” · ' : '') + ago(r.created) }),
+      ready ? el('button', { class: 'chev', title: bmin ? 'Show this batch' : 'Minimize this batch', text: bmin ? '▸ show' : '▾', onclick: () => { UI.min[bkey] = !bmin; saveMin(); render(); } }) : null);
     const wrap = el('div', { class: 'batch' }, head);
-    if (ready) { const g = el('div', { class: 'grid' }); r.scripts.forEach((s, i) => g.append(scriptCard(r, s, i))); wrap.append(g); }
+    if (ready && !bmin) { const g = el('div', { class: 'grid' }); vis.forEach(([s, i]) => g.append(scriptCard(r, s, i))); wrap.append(g); }
     else if (st.state === 'failed') wrap.append(el('div', { class: 'card' }, el('div', { class: 'errbox', style: 'margin:14px' }, 'Writing failed.', st.log ? el('pre', { text: st.log }) : null)));
     else wrap.append(el('div', { class: 'card', style: 'padding-top:14px' }, progress(st, 'Claude writes the scripts on GitHub, about 2–3 min.')));
     box.append(wrap);
@@ -358,12 +389,13 @@ function doneCard(r) {
   if (UI.frames[r.name]) r.frames.forEach(f => { const src = frameURL(r, f); frames.append(el('figure', {}, el('img', { src, loading: 'lazy', alt: '', onclick: () => { $('#zoom img').src = src; $('#zoom').style.display = 'flex'; } }), el('figcaption', { text: Math.floor(f.t / 60) + ':' + String(Math.round(f.t % 60)).padStart(2, '0') }))); });
   const top = el('div', { class: 'done' }, poster,
     el('div', { class: 'info' },
-      el('div', { class: 'row' }, el('span', { class: 'pill green', text: 'Ready to post' }), r.kind ? el('span', { class: 'meta', text: KIND[r.kind] || r.kind }) : null),
+      el('div', { class: 'row' }, el('span', { class: 'pill green', text: markOf(r.name).uploaded ? 'Uploaded' : 'Ready to post' }), r.kind ? el('span', { class: 'meta', text: KIND[r.kind] || r.kind }) : null),
       el('h3', { text: r.title }),
       el('div', { class: 'meta', text: 'Finished ' + ago(s.updated) }),
       el('div', { class: 'btns' },
         el('a', { class: 'btn go', href: vidURL(r, true), download: r.name + '.mp4' }, svg('<path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'), 'Download MP4'),
-        el('button', { class: 'btn sec', text: UI.ask[r.name] ? 'Cancel' : 'Request changes', onclick: () => { UI.ask[r.name] = !UI.ask[r.name]; render(); } })),
+        el('button', { class: 'btn sec', text: UI.ask[r.name] ? 'Cancel' : 'Request changes', onclick: () => { UI.ask[r.name] = !UI.ask[r.name]; render(); } }),
+        el('button', { class: 'mk-btn' + (markOf(r.name).uploaded ? ' on' : ''), text: markOf(r.name).uploaded ? '✓ Uploaded' : 'Mark uploaded', onclick: () => setMark(r.name, 'uploaded', !markOf(r.name).uploaded) })),
       UI.ask[r.name] ? el('div', { class: 'ask open' }, ta, el('div', { class: 'row', style: 'margin-top:8px' }, send)) : null,
       el('div', { class: 'links' },
         r.frames.length ? el('button', { text: (UI.frames[r.name] ? 'Hide' : 'View') + ' frames (' + r.frames.length + ')', onclick: () => { UI.frames[r.name] = !UI.frames[r.name]; render(); } }) : null,

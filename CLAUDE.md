@@ -72,11 +72,11 @@ The steps, in order:
 ## Posting it (publish.json)
 `{"title": "...", "alt_titles": ["...", "..."], "description": "...", "tags": ["...", ...]}`. Write it the way a good desi
 storytelling channel's owner would, by hand. Nothing in it may sound like AI wrote it.
-- **title**: Hindi in Devanagari (common English words in Latin), 40–70 characters. Name one concrete, specific detail
-  from the story that makes people need to know more ("₹500 के नोट पर काजल से लिखा था एक शब्द…"), and never give away the
-  twist. Allowed: one "…" or "?". Not allowed: emoji, ALL CAPS, "shocking", "must watch", "you won't believe", "AI",
+- **title**: Hinglish: Hindi written in Roman letters the way people type it on YouTube (not Devanagari), 40–70
+  characters. Name one concrete, specific detail from the story that makes people need to know more
+  ("₹500 ke note ke kinare kajal se likha tha ek shabd…"), and never give away the twist. Allowed: one "…" or "?". Not allowed: emoji, ALL CAPS, "shocking", "must watch", "you won't believe", "AI",
   and hashtags. Two **alt_titles** in a different angle (a question, a character's line from the story).
-- **description**: 3–5 short lines. A one-line teaser (no spoiler), the moral line from the script, one plain line that
+- **description**: Hinglish too, 3–5 short lines. A one-line teaser (no spoiler), the moral line from the script, one plain line that
   asks people to subscribe for more kahaniyan, then a final line of 3–5 hashtags starting with #shorts (for example
   #shorts #hindikahani #moralstory). Use no other hashtags and no links.
 - **tags**: 15–25 YouTube tags, all lower case, at most 450 characters together. Mix these:
