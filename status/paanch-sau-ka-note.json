@@ -2,9 +2,9 @@
  "id": "paanch-sau-ka-note",
  "state": "rendering",
  "video": "",
- "note": "Setting up the machine",
+ "note": "Sound effects and music",
  "run": "https://github.com/ReachOutToHardik/kahani-video-builder/actions/runs/48767314513",
- "updated": 1796986175,
+ "updated": 1796986241,
  "plan": "render",
  "steps": [
   "Setting up the machine",
@@ -18,8 +18,8 @@
   14,
   2
  ],
- "step": 1,
- "step_started": 1796986175,
+ "step": 2,
+ "step_started": 1796986241,
  "run_started": 1796986175,
  "run_id": "48767314513"
 }
